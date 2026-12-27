@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>loading</title>
+<style>
+@font-face{font-family:Satoshi;font-weight:500;src:url(/assets/fonts/Satoshi-500.woff2) format('woff2')}
+@font-face{font-family:Satoshi;font-weight:700;src:url(/assets/fonts/Satoshi-700.woff2) format('woff2')}
+@font-face{font-family:Satoshi;font-weight:900;src:url(/assets/fonts/Satoshi-900.woff2) format('woff2')}
+@font-face{font-family:'Work Sans';font-weight:400;src:url(/assets/fonts/WorkSans-400.woff2) format('woff2')}
+@font-face{font-family:'Work Sans';font-weight:600;src:url(/assets/fonts/WorkSans-600.woff2) format('woff2')}
+@font-face{font-family:'Roboto Mono';font-weight:400;src:url(/assets/fonts/RobotoMono-400.woff2) format('woff2')}
+@font-face{font-family:'Roboto Mono';font-weight:500;src:url(/assets/fonts/RobotoMono-500.woff2) format('woff2')}
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#c{position:absolute;left:0;top:0;width:1920px;height:1080px;display:block}
+#veil{position:absolute;inset:0;background:#000;opacity:1;pointer-events:none}
+#type{position:absolute;inset:0;color:#fff;font-family:'Work Sans',sans-serif;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#type>div{position:absolute}
+#type>.footer-band{left:0;right:0;bottom:0;background:#161616;pointer-events:none}
+#type>.caption-bands{inset:0;pointer-events:none}
+.caption-bands>div{position:absolute;border-radius:4px}
+.headline{font-family:Satoshi,sans-serif;font-weight:700;font-size:120px;line-height:1.02;letter-spacing:-.024em;color:#fff;text-shadow:0 2px 50px rgba(0,0,0,.7)}
+.headline{text-wrap:balance}
+.pin.word{font-family:'Courier New',monospace;font-weight:700;text-transform:none;letter-spacing:0;font-size:22px;color:#0b0b0b;text-shadow:none;padding:0!important}.pin.word i{display:none}
+.headline .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.06em 0 .16em;margin:-.06em 0 -.16em}
+.headline .wi{display:inline-block;will-change:transform}
+.mono{font-family:'Roboto Mono',monospace;font-weight:500;font-size:26px;letter-spacing:.2em;text-transform:uppercase;color:#d8d8d8;white-space:nowrap;text-shadow:0 1px 14px rgba(0,0,0,.9)}
+.mono.big{font-size:28px;letter-spacing:.26em;color:#fff}
+.mono.guide{font-size:24px;letter-spacing:.24em;color:#9a9a9a}
+.rule{background:#fff;transform-origin:0 50%}
+.box{box-sizing:border-box}
+.box.guideplate{--k:0;background:radial-gradient(closest-side,rgba(0,0,0,calc(var(--k)*.9)) 0%,rgba(0,0,0,calc(var(--k)*.8)) 50%,rgba(0,0,0,0) 100%)}
+.box.track{background:rgba(255,255,255,.2)}
+.box.tick{background:rgba(255,255,255,.55)}
+.box.scrim{background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.6) 55%,rgba(0,0,0,.15) 100%)}
+.box.mark{font-family:'Roboto Mono',monospace;font-weight:500;font-size:24px;letter-spacing:.3em;text-transform:uppercase;color:#cfcfcf;white-space:nowrap;text-shadow:0 1px 12px rgba(0,0,0,.9)}
+.box.mark i{display:inline-block;width:9px;height:9px;background:#cfcfcf;margin-right:16px;vertical-align:2px}
+.pin{font-family:'Roboto Mono',monospace;font-weight:500;font-size:25px;letter-spacing:.17em;text-transform:uppercase;color:#fff;white-space:nowrap;text-shadow:0 1px 12px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.8);line-height:1.2}
+.pin i{position:absolute;background:rgba(255,255,255,.75);display:block}
+.pin.t{transform:translate(-50%,-100%);padding-bottom:58px;text-align:center}.pin.t i{left:50%;bottom:6px;width:1.5px;transform-origin:50% 100%}
+.pin.b{transform:translate(-50%,0);padding-top:58px;text-align:center}.pin.b i{left:50%;top:6px;width:1.5px;transform-origin:50% 0}
+.pin.r{transform:translate(0,-50%);padding-left:62px}.pin.r i{left:8px;top:50%;height:1.5px;transform-origin:0 50%}
+.pin.l{transform:translate(-100%,-50%);padding-right:62px}.pin.l i{right:8px;top:50%;height:1.5px;transform-origin:100% 50%}
+.pin.small{font-size:24px}.pin.dim{color:#bdbdbd}
+/* Reading pass, opt-in (EP.read = true; README «Reading pass»): the film type floor for a 720p file seen on a phone. Every label the
+   viewer must read is at least 30 px at 1080p (20 px at 720p), light grey or white, on a firmer shadow. Page layer only. */
+#type.read .mono{font-size:44px;letter-spacing:.1em;color:#ececec;text-shadow:0 1px 14px rgba(0,0,0,.95),0 0 4px rgba(0,0,0,.85)}
+#type.read .mono.big{font-size:46px;letter-spacing:.14em;color:#fff}
+#type.read .mono.guide{font-size:44px;letter-spacing:.1em;color:#d6d6d6;white-space:normal;line-height:1.15}      
+#type.read .box.mark{font-size:44px;letter-spacing:.14em;color:#e6e6e6}#type.read .box.mark i{width:11px;height:11px}
+#type.read .pin{font-size:44px;letter-spacing:.08em;text-shadow:0 1px 14px rgba(0,0,0,1),0 0 4px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.9)}
+#type.read .pin span{display:inline-block;background:radial-gradient(closest-side,rgba(0,0,0,.72) 0%,rgba(0,0,0,.54) 60%,rgba(0,0,0,0) 100%);padding:12px 30px;margin:-12px -30px}
+#type.read .mono:not(.guide) span{display:inline-block;background:radial-gradient(closest-side,rgba(0,0,0,.72) 0%,rgba(0,0,0,.54) 60%,rgba(0,0,0,0) 100%);padding:12px 30px;margin:-12px -30px}
+#type.read .pin.word span{background:none}
+#type.read .pin.small{font-size:44px}#type.read .pin.dim{color:#dedede}#type.read .pin.word{font-size:44px;text-shadow:none}#type.read .keyline.name{font-size:48px}#type.read .keyline.item{white-space:normal}
+.keyline{font-family:Satoshi,sans-serif;font-weight:700;font-size:56px;line-height:1.1;letter-spacing:-.012em;color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.7)}
+.keyline.item{font-weight:500;font-size:44px;padding-left:46px;white-space:nowrap}.keyline.item::before{content:'';position:absolute;left:0;top:.6em;width:26px;height:3px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.8)}
+.keyline.name{font-weight:500;font-size:46px}.keyline.item.wrap{white-space:normal}.box.chaprule{background:#fff}#type.accent .box.chaprule{background:var(--acc)}#type.read .mono.guide.chapter span{display:inline-block;background:radial-gradient(closest-side,rgba(0,0,0,.72) 0%,rgba(0,0,0,.54) 60%,rgba(0,0,0,0) 100%);padding:12px 30px;margin:-12px -30px}
+#type.accent .headline .w.acc .wi{color:var(--acc)}#type.accent .keyline.item.now::before{background:var(--acc)}#type.accent .pin.now i{background:var(--acc);width:3px}#type.accent .pin.now.r i,#type.accent .pin.now.l i{height:3px;width:auto}
+.cue{pointer-events:none}.cue.ring{box-sizing:border-box;border:4px solid var(--acc,#d9b25e);border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 0 22px rgba(0,0,0,.55),inset 0 0 14px rgba(0,0,0,.4)}
+#type.accent .keyline:not(.item){padding-left:30px}#type.accent .keyline:not(.item)::before{content:'';position:absolute;left:0;top:.18em;bottom:.12em;width:5px;background:var(--acc)}
+.box.hlplate{--k:0;background:radial-gradient(closest-side,rgba(0,0,0,calc(var(--k)*.88)) 0%,rgba(0,0,0,calc(var(--k)*.75)) 55%,rgba(0,0,0,0) 100%)}
+</style></head>
+<body><div id="stage"><canvas id="c"></canvas><div id="veil"></div><div id="type"></div></div>
+<script src="/page.bundle.js"></script></body></html>

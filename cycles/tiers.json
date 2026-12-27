@@ -1,0 +1,55 @@
+{
+  "_": "The one table of trace qualities. The driver (tools/pipeline.cjs), the farm and every proof read their tiers here, through cycles/tiers.cjs or cycles/tiers.py; no other file holds a tier's numbers. A quality is three numbers: samples (Cycles' sample limit), noise (the adaptive threshold; 0.0001 means every pixel runs to its limit, the lab's 'adaptive off') and scale (per cent of 1920x1080). The name is a label: two frames are of the same quality when the three numbers are equal, whatever they are called. cycles/render.py takes the numbers (--samples, --noise, --scale) and the label (--tier) and writes them into every frame's stamp, f_<k>.q.",
+  "version": 1,
+  "default": "final",
+  "denoisers": {
+    "oidn": "What cycles/render.py always does (it has no switch): OpenImageDenoise, high quality, accurate prefilter, albedo and normal guides, on the GPU whenever the trace is. The lab measured every other choice worse (lab/RECOMMENDATION.md, section 1). A tier names it so that a stamp can be read; it is not an option."
+  },
+  "tiers": {
+    "final": {
+      "samples": 64, "noise": 0.02, "scale": 100, "denoiser": "oidn", "kind": "film", "measured": "lab: 41.74 dB, 6.41 s a frame on an RTX 2080 Ti",
+      "for": "The film. The course series' own settings, unchanged: the knee of the curve."
+    },
+    "hero": {
+      "samples": 256, "noise": 0.02, "scale": 100, "denoiser": "oidn", "kind": "film", "measured": "lab: 45.02 dB, 19.14 s a frame",
+      "for": "A film or a shot that must be visibly cleaner in fine texture (brushed brass, concrete grain, small handwriting). Three times the time of final."
+    },
+    "between": {
+      "samples": 128, "noise": 0.02, "scale": 100, "denoiser": "oidn", "kind": "film", "measured": "lab: 43.47 dB, about 11 to 12 s a frame",
+      "for": "Half way from final to hero; the lab's suggestion for a cloud default once a card's seconds a frame are known."
+    },
+    "hero96": {
+      "samples": 96, "noise": 0.015, "scale": 100, "denoiser": "oidn", "kind": "film", "measured": "not measured by the lab",
+      "for": "What the farm called hero before this table (96 samples, threshold 0.015). Kept under its own name so that frames stamped with it are still recognised; hero is the lab's 256."
+    },
+    "standard": {
+      "samples": 48, "noise": 0.02, "scale": 100, "denoiser": "oidn", "kind": "film", "measured": "the series' sample test: 44 to 52 dB against 64 samples, no visible artifacts",
+      "for": "What the series' farm traced most films at. Cheaper than final by a quarter; the farm's default before this table."
+    },
+    "draft": {
+      "samples": 32, "noise": 0.03, "scale": 100, "denoiser": "oidn", "kind": "preview", "measured": "not measured by the lab",
+      "for": "A full-size look on the farm before the dear trace. Not for delivery."
+    },
+    "A": {
+      "samples": 16, "noise": 0.0001, "scale": 100, "denoiser": "oidn", "kind": "preview", "measured": "lab: 38.17 dB, 2.21 s a frame (2.9 times faster than final)",
+      "for": "Preview A: check staging, light and words at full size. The engraved words read as in the final."
+    },
+    "B": {
+      "samples": 16, "noise": 0.0001, "scale": 50, "denoiser": "oidn", "kind": "preview", "measured": "lab: 32.61 dB, 0.81 s a frame (7.9 times faster than final)",
+      "for": "Preview B: check staging and camera only, at half size. Small handwriting is blurred beyond reading."
+    },
+    "preview": {
+      "samples": 16, "noise": 0.05, "scale": 50, "denoiser": "oidn", "kind": "preview", "measured": "not measured by the lab; the lab found threshold 0.05 smears engraved words at 64 samples",
+      "for": "The farm's cheapest look: half size, adaptive at 0.05. For blocking only; prefer B, which is measured."
+    }
+  },
+  "aliases": {
+    "baseline": "final",
+    "series": "final",
+    "course": "final",
+    "in_between": "between",
+    "preview_a": "A",
+    "preview_b": "B",
+    "farm_hero": "hero96"
+  }
+}

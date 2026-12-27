@@ -1,0 +1,131 @@
+{
+  "name": "ania",
+  "_": "The default theme: the look of the ANIA course series exactly as it was delivered. Every film that names no theme gets this one, and every other theme is laid over it (a theme file gives only the keys it changes). Keys that start with _ are notes. tools/lib.cjs (project) reads, checks and serves a theme; page/theme.js gives it to the page.",
+  "_tiers": "Tier 1, the page (palette, type, grade, furniture): free, nothing is traced again. An episode may override these in <episodes>/<ep>/theme.json. Tier 2, the trace (materials, lights): frames that show a tinted material or are lit by a coloured light get a new hash and are traced again; a theme that leaves them as here changes no hash. Sound: read by the sound tools.",
+
+  "palette": {
+    "_": "Colours are #rrggbb in sRGB. The accent has one meaning in a film: this is what the voice is talking about now.",
+    "accent": "#d9b25e",
+    "ink": "#ffffff",
+    "label": "#d8d8d8",
+    "label_read": "#ececec",
+    "guide": "#9a9a9a",
+    "guide_lit": "#cccccc",
+    "guide_read": "#d6d6d6",
+    "guide_read_lit": "#fafafa",
+    "mark": "#cfcfcf",
+    "mark_read": "#e6e6e6",
+    "pin_dim": "#bdbdbd",
+    "pin_dim_read": "#dedede",
+    "word": "#0b0b0b",
+    "band": "#161616",
+    "plate": "#000000",
+    "stage": "#000000",
+    "points": "#ffffff",
+    "_lines": "How much of the ink the thin lines carry: the progress track, its ticks, a pin's leader.",
+    "track": 0.2,
+    "tick": 0.55,
+    "leader": 0.75,
+    "_contrast": "The rule a theme must keep: its accent has at least accent_min to 1 contrast (WCAG) against the colour `against`, the dark the page puts behind text. A theme that breaks it is refused.",
+    "contrast": { "against": "#161616", "accent_min": 7 }
+  },
+
+  "type": {
+    "_": "fonts: the files, under the project's assets folder (served at /assets/). family: CSS font stacks by role. Sizes in px on the 1920 x 1080 stage; read: the sizes of the reading pass (EP.read, the phone floor); tracking in em.",
+    "fonts": [
+      { "family": "Satoshi", "weight": 500, "file": "fonts/Satoshi-500.woff2" },
+      { "family": "Satoshi", "weight": 700, "file": "fonts/Satoshi-700.woff2" },
+      { "family": "Satoshi", "weight": 900, "file": "fonts/Satoshi-900.woff2" },
+      { "family": "Work Sans", "weight": 400, "file": "fonts/WorkSans-400.woff2" },
+      { "family": "Work Sans", "weight": 600, "file": "fonts/WorkSans-600.woff2" },
+      { "family": "Roboto Mono", "weight": 400, "file": "fonts/RobotoMono-400.woff2" },
+      { "family": "Roboto Mono", "weight": 500, "file": "fonts/RobotoMono-500.woff2" }
+    ],
+    "_case": "upper: the mono labels, the progress mark and the pins are shown in capitals (the series). keep: the letters as written, for a code name such as window.__seek(t). A plan entry can keep its own with \"case\": \"keep\".",
+    "case": "upper",
+    "family": {
+      "display": "Satoshi,sans-serif",
+      "text": "'Work Sans',sans-serif",
+      "mono": "'Roboto Mono',monospace",
+      "word": "'Courier New',monospace"
+    },
+    "weight": { "headline": 700, "keyline": 700, "item": 500, "name": 500, "label": 500, "word": 700 },
+    "size": { "headline": 120, "keyline": 56, "item": 44, "name": 46, "label": 26, "label_big": 28, "guide": 24, "mark": 24, "pin": 25, "pin_small": 24, "word": 22 },
+    "read": { "name": 48, "label": 44, "label_big": 46, "guide": 44, "mark": 44, "pin": 44, "pin_small": 44, "word": 44 },
+    "tracking": { "headline": -0.024, "keyline": -0.012, "label": 0.2, "label_big": 0.26, "guide": 0.24, "mark": 0.3, "pin": 0.17 },
+    "tracking_read": { "label": 0.1, "label_big": 0.14, "guide": 0.1, "mark": 0.14, "pin": 0.08 },
+    "leading": { "headline": 1.02, "keyline": 1.1, "pin": 1.2, "guide_read": 1.15 },
+    "_floors": "The phone floors of the reading pass: no key line and no list line under these sizes; label is the floor the gate holds every label to; phone_width is the width the film is judged at.",
+    "floors": { "key": 48, "list": 48, "label": 44, "phone_width": 400 }
+  },
+
+  "grade": {
+    "_": "The look after the picture is drawn: page layer, never traced. A shot may still set its own (post: { saturation, contrast, brightness, exposure, bloom, threshold, vignette, grain }) and an episode EP.saturation and EP.plateGain. saturation 0 is black and white, 1 the colours as rendered. split: null, or { shadows: #rrggbb, highlights: #rrggbb, strength: 0..1 }: a tint for the dark end and one for the light end, luminance kept; its effect joins the chain only when a theme gives it.",
+    "_preview_materials": "page: the page draws the library materials with the series' own values. tracer: it uses the path tracer's (cycles/render.py: wall 0.3 linear against the page's 0.07, blued steel about 0.05 against 0.015; the other materials are left as they are), so a raster preview of a new film is not much darker than its trace. Not for a legacy project.",
+    "preview_materials": "page",
+    "saturation": 0,
+    "contrast": 0.06,
+    "brightness": 0,
+    "exposure": 1,
+    "bloom": 1,
+    "bloom_threshold": 1,
+    "bloom_smoothing": 0.25,
+    "bloom_radius": 0.8,
+    "vignette": 0.55,
+    "vignette_offset": 0.3,
+    "grain": 0.2,
+    "split": null
+  },
+
+  "furniture": {
+    "_": "Where the course furniture sits on the 1920 x 1080 stage, in px (times in seconds). An episode's own positions still win where it gives them.",
+    "mark": { "right": 88, "y": 64, "fade": 0.6 },
+    "title": { "eyebrow_x": 168, "eyebrow_y": 398, "eyebrow_y_read": 356, "x": 160, "y": 446, "w": 1500, "size": 138, "gap": 0.07 },
+    "progress": { "zone_w": 900, "x0": 96, "x1": 1824, "y": 1036, "h": 2, "tick_w": 2, "tick_h": 12, "tick_up": 5, "label_up": 44, "label_up_read": 14, "label_w_read": 760 },
+    "chapter": { "rule_x": 150, "rule_y": 74, "rule_w": 64, "rule_h": 4, "x": 232, "y": 56, "hold": 3.6, "label_right": 96, "label_w_read": 860 },
+    "think": { "x": 168, "y": 140, "w": 560, "line_down": 58, "h": 3 },
+    "headline": { "x": 160, "y": 420, "w": 1300, "size": 150 },
+    "key": { "x": 160, "y": 160, "w_max": 1700, "right": 1860 },
+    "list": { "x": 160, "y": 300, "step": 72, "indent": 46, "bottom": 950, "leading": 1.4, "gap": 22 },
+    "_plate": "The soft dark plate behind words: it darkens as the picture behind them gets brighter, 0 below `dark`, full from dark + span; `least` is how dark a plate is at the least when one is asked for. `solid` (0 = off, the default; 0 to 1): the alpha of a solid, feathered dark plate behind every plan text, always at that strength (page.html .plate-solid); a film that must read on any picture turns it on in its own theme.",
+    "plate": { "dark": 0.1, "span": 0.25, "least": 0.2, "solid": 0 },
+    "_safe": "Read mode: a pin's words stay inside these edges. footer: a guide label that reaches below `from` gets the band, whose top is at most `top`, `margin` above the label. caption: a caption band's side padding and its strength.",
+    "safe": { "left": 30, "right": 1890, "top": 30, "bottom": 968 },
+    "footer": { "from": 960, "top": 964, "margin": 8 },
+    "caption": { "pad": 9, "strength": 0.88 }
+  },
+
+  "materials": {
+    "_": "Per library material (the names world.js mat() takes): tint, a linear RGB the base colour is multiplied by, and rough, a shift of the roughness. As here (1, 1, 1 and 0) nothing is sent to the path tracer and no frame hash moves.",
+    "concrete": { "tint": [1, 1, 1], "rough": 0 },
+    "floor": { "tint": [1, 1, 1], "rough": 0 },
+    "wall": { "tint": [1, 1, 1], "rough": 0 },
+    "blued": { "tint": [1, 1, 1], "rough": 0 },
+    "brushed": { "tint": [1, 1, 1], "rough": 0 },
+    "black": { "tint": [1, 1, 1], "rough": 0 },
+    "brass": { "tint": [1, 1, 1], "rough": 0 },
+    "paper": { "tint": [1, 1, 1], "rough": 0 },
+    "card": { "tint": [1, 1, 1], "rough": 0 },
+    "manila": { "tint": [1, 1, 1], "rough": 0 },
+    "ink": { "tint": [1, 1, 1], "rough": 0 },
+    "string": { "tint": [1, 1, 1], "rough": 0 },
+    "glass": { "tint": [1, 1, 1], "rough": 0 }
+  },
+
+  "lights": {
+    "_": "Per light id (the id a set gives W.light): { \"rgb\": [r, g, b] }, linear. The series' lights are all white; a light with no entry, or with 1, 1, 1, is sent to the path tracer as before."
+  },
+
+  "sound": {
+    "_": "The identity of the synthetic sound (tools/sonido.py), by key: the generator's seed and rate, a cue's default gain and the jitter of repeats, the room (impulse length, decay, how much of it is mixed in, the room tone's level and band and the right channel's shift in samples), the silence of a pause, the end fade and the peak limit.",
+    "seed": 12,
+    "sample_rate": 48000,
+    "gain": 0.5,
+    "jitter": 0.12,
+    "room": { "seconds": 1.1, "decay": 0.22, "wet": 0.22 },
+    "tone": { "level": 0.006, "low": 40, "high": 300, "shift": 977 },
+    "silence": { "before": 0.35, "after": 0.1, "ramp": 0.35 },
+    "end_fade": 1.5,
+    "peak": 0.89
+  }
+}

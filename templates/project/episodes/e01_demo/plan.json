@@ -1,0 +1,8 @@
+{
+ "note": "What the picture needs from the voice (tools/tiempo.py): head: seconds before the first word, tail: seconds after the last, gap and gap_section: silence between takes. The page's text plan is not here: it is text.js.",
+ "head": 3.2,
+ "tail": 4.6,
+ "gap": 0.4,
+ "gap_section": 1.0,
+ "word_onset": true
+}

@@ -1,0 +1,32 @@
+{
+  "_": "The ANIA course series, read where it is and never written to: what is built goes to proof/work. Its sources were written against the series' own layout, so `legacy` answers their imports from the engine.",
+  "root": "../../ania_curso/serie",
+  "work": "work",
+  "standard": "ania.standard.json",
+  "pilot": "e13_3.2",
+  "plates": "{root}/out/{ep}/{lang}/plates",
+  "legacy": {
+    "lib": "page",
+    "cast/world.js": "world/world.js"
+  },
+  "scripts": {
+    "base": "../../ania_curso",
+    "en": "guiones_en/v{nn}_{id}.md",
+    "es": "guiones_nuevos/v{nn}_{id}.md"
+  },
+  "voices": {
+    "en": {
+      "id": "f3318f83c10547dba19f61533d80e258",
+      "lang": null,
+      "speed": 1.0
+    },
+    "es": {
+      "id": "84854979e66846989bc6c5855f53268f",
+      "lang": "es",
+      "speed": 1.0
+    }
+  },
+  "finish": {
+    "whisper_prompt": "ANIA, El Salvador, ELIZA, ChatGPT, Turing, Dartmouth, Transformer."
+  }
+}

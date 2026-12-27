@@ -1,0 +1,16 @@
+{
+ "tiers": {
+  "lead": null,
+  "standard": "sonnet",
+  "small": "haiku"
+ },
+ "kinds": {
+  "fix": {
+   "tier": "lead",
+   "why": "in this test a fix may use the lead model"
+  },
+  "watch": {
+   "script_only": true
+  }
+ }
+}

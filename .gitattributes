@@ -1,0 +1,3 @@
+# the same bytes on every system: shell scripts must keep LF, and takes and hashes must not change with a checkout
+* -text
+*.sh text eol=lf

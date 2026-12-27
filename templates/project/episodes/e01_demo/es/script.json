@@ -1,0 +1,52 @@
+{
+ "episode": "e01_demo",
+ "id": "0.1",
+ "part": null,
+ "title": "Prueba del motor",
+ "lang": "es",
+ "source": "v01_demo.md",
+ "voice_id": "84854979e66846989bc6c5855f53268f",
+ "speed": 1,
+ "meta": {
+  "Proyecto": "plantilla del motor de películas. Un episodio de una sola frase, para copiar y empezar."
+ },
+ "sections": [
+  {
+   "n": 1,
+   "title": "Título",
+   "guide": "",
+   "approx": "~0:03",
+   "image": "The test bench in the dark, wide and still: a motor, a brass weight and a small lamp. The title stands over it.",
+   "voz": "«»",
+   "texto": [
+    "MOTOR DE PELÍCULAS · PLANTILLA",
+    "Prueba del motor"
+   ],
+   "sound": "Room tone."
+  },
+  {
+   "n": 2,
+   "title": "La prueba",
+   "guide": "Banco 1",
+   "approx": "~0:06",
+   "image": "The camera moves in on the bench. The motor's shaft turns; on «una» the counter goes to one; on «prueba» the lamp lights; on «motor» a label points at the motor. Then the world holds still for a second and runs on.",
+   "voz": "«Esta es una prueba del motor.»",
+   "texto": [
+    "Una prueba del motor",
+    "MOTOR",
+    "PRUEBAS",
+    "BANCO 01",
+    "BANCO DE PRUEBAS"
+   ],
+   "sound": "A low hum that settles."
+  }
+ ],
+ "lines": [
+  {
+   "id": "s02a",
+   "part": "s02",
+   "text": "Esta es una prueba del motor."
+  }
+ ],
+ "voice_lang": "es"
+}

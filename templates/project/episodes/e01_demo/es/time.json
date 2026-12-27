@@ -1,0 +1,50 @@
+{
+"episode": "e01_demo",
+"lang": "es",
+"head": 3.2,
+"total": 9.7,
+"fps": 30,
+"frames": 291,
+"voice_gain_db": -1.98,
+"lines": [
+{
+"id": "s02a",
+"part": "s02",
+"start": 3.2,
+"end": 5.105,
+"text": "Esta es una prueba del motor.",
+"words": [
+{
+"w": "Esta",
+"s": 3.35,
+"e": 3.648
+},
+{
+"w": "es",
+"s": 3.691,
+"e": 3.734
+},
+{
+"w": "una",
+"s": 3.776,
+"e": 3.862
+},
+{
+"w": "prueba",
+"s": 3.904,
+"e": 4.16
+},
+{
+"w": "del",
+"s": 4.203,
+"e": 4.288
+},
+{
+"w": "motor.",
+"s": 4.331,
+"e": 4.786
+}
+]
+}
+]
+}

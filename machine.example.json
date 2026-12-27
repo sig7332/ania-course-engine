@@ -1,0 +1,29 @@
+{
+  "_": "Where this computer keeps its programs. Copy to machine.json (not in git) and change what differs. A bare name means: find it on PATH.",
+  "python": "python",
+  "ffmpeg": "ffmpeg",
+  "ffprobe": "ffprobe",
+  "blender": "blender",
+  "heygen_tts": "",
+  "browser_channel": "chrome",
+  "browser_args": [
+    "--use-angle=d3d11"
+  ],
+  "steady_backend": "",
+  "_steady_backend": "steady_backend: the graphics backend the frames of a new project are drawn through (tools/lib.cjs chrome({ steady }): the capture, shot.cjs, the gate, the fingerprint, the sound and the export), where one frame comes out the same every time. One name or a list tried in order (\"d3d11on12\", \"vulkan\", \"gl\"), or \"default\" for the browser's own. Empty: Windows d3d11on12, elsewhere the browser as it is. A backend that does not draw on the graphics card is skipped. The variable FILM_STEADY_BACKEND comes before it. tools/doctor.cjs launches each and says which draws on the card.",
+  "whisper_device": "cuda",
+  "heygen_refresh": "npx hyperframes auth refresh",
+  "_voice": "heygen_tts: the path of HyperFrames' heygen-tts.mjs (voz.mjs runs it with node; it signs in by itself). heygen_refresh: the command that renews that login. tools/doctor.cjs --write fills in what it finds.",
+  "cycles_device": "",
+  "_cycles_device": "cycles_device: the device cycles/render.py traces on when the driver starts it on this PC (tools/pipeline.cjs passes --device): OPTIX, CUDA, HIP, METAL or CPU. Empty: render.py's own default, OPTIX. tools/doctor.cjs recommends one (blender_device).",
+  "locks": "",
+  "_locks": "locks: the folder of this machine's locks (tools/lock.cjs: one capture, one trace at a time, whichever project asks). Empty: <home>/.film-engine/locks. --dir and FILM_LOCK_DIR come before it.",
+  "runpod": "runpod",
+  "vastai": "vastai",
+  "ssh": "",
+  "ssh_key": "",
+  "key_files": {},
+  "farm_python3": "python3",
+  "farm_max_ceiling": 0,
+  "_farm": "Read only by the farm (farm/README.md), on the PC that rents the machines. runpod, vastai: the providers' command line programs; a path, a bare name, or a list such as [\"python\", \"-m\", \"runpod\"]. ssh: the ssh program; empty: the one on PATH. ssh_key: the path of the PRIVATE key, only ever handed to ssh; <ssh_key>.pub is what the machines are given; empty: ~/.ssh/id_ed25519 for ssh, and the public half must then come from the variable FARM_SSH_PUBKEY. key_files: {\"runpod\": \"<file>\", \"vast\": \"<file>\"}, each a file that holds that provider's key and nothing else, read when RUNPOD_API_KEY or VAST_API_KEY is not set; the key goes to the provider's program in its environment, never on a command line and never into a log. Keep those files outside any repository. farm_python3: the interpreter on the rented machines. farm_max_ceiling: US dollars, the highest ceiling any request on this PC may name; 0: no such limit, each request's own ceiling stands. tools/doctor.cjs --project=<project> checks ssh and the programs when the project traces on the farm; it never opens a key."
+}

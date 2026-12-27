@@ -1,0 +1,193 @@
+{
+  "_": "Rules 2 and 5 (RULES.md): which model does each kind of job, and how much a brief of that kind may hand to it. tools/brief.cjs enforces every number here. A project may override any field in its project.json under \"agents\" (\"tiers\" and \"kinds\"). Sizes are set so that an agent's whole first context stays far under 150,000 tokens: roughly 4 bytes of text per token, and about 3,500 tokens for an image 1600 px on its long side.",
+  "tiers": {
+    "lead": null,
+    "standard": "sonnet",
+    "small": "haiku"
+  },
+  "kinds": {
+    "write": {
+      "about": "author an episode's shots from its script",
+      "tier": "standard",
+      "brief_max_chars": 6000,
+      "files_max": 8,
+      "file_max_bytes": 60000,
+      "total_max_bytes": 200000,
+      "images_max": 0,
+      "images_min": 0,
+      "image_max_px": 1600,
+      "needs_gate": false,
+      "script_only": false,
+      "returns": [
+        "First line: `done`, `not done` or `blocked`, and one sentence that says why.",
+        "The files you wrote or changed, one full path per line.",
+        "What the script asks for that you could not build, one line each: the section or shot, and what is missing."
+      ],
+      "why": "Writing shots from a script is skilled but bounded work with a script and a few source files to read, so the standard model does it and the lead model is kept for decisions."
+    },
+    "fix": {
+      "about": "apply the listed findings, and nothing else",
+      "tier": "standard",
+      "brief_max_chars": 4000,
+      "files_max": 6,
+      "file_max_bytes": 60000,
+      "total_max_bytes": 150000,
+      "images_max": 2,
+      "images_min": 0,
+      "image_max_px": 1600,
+      "needs_gate": false,
+      "script_only": false,
+      "returns": [
+        "First line: `done`, `not done` or `blocked`, and one sentence that says why.",
+        "One line per finding you were given: its number or shot, then `fixed`, `not fixed` or `not a fault`, and a few words.",
+        "The files you changed, one full path per line."
+      ],
+      "why": "A fix is a list of named findings in named files, so it needs little context and the standard model is enough."
+    },
+    "review_still": {
+      "about": "look at contact sheets before a trace or a capture is paid for",
+      "tier": "standard",
+      "brief_max_chars": 3000,
+      "files_max": 3,
+      "file_max_bytes": 30000,
+      "total_max_bytes": 60000,
+      "images_max": 6,
+      "images_min": 1,
+      "image_max_px": 1600,
+      "needs_gate": true,
+      "script_only": false,
+      "returns": [
+        "First line: `pass` or `findings`, and one sentence.",
+        "For each finding: the sheet, the shot id and time printed under the tile, what is wrong, and `blocks` (missing, wrong or unreadable content) or `minor`.",
+        "Only what you can see in the listed images. Leave out everything the automatic checks already cover."
+      ],
+      "why": "A reviewer judges only what a script cannot, on a few small sheets of the shots that changed and only after the gate has passed, which the standard model does well."
+    },
+    "review_script": {
+      "about": "read a script's narration once, in order, as a viewer who does not know the film, before its voice is recorded",
+      "tier": "standard",
+      "brief_max_chars": 3000,
+      "files_max": 2,
+      "file_max_bytes": 60000,
+      "total_max_bytes": 100000,
+      "images_max": 0,
+      "images_min": 0,
+      "image_max_px": 1600,
+      "needs_gate": false,
+      "script_only": false,
+      "returns": [
+        "First line: `pass` or `changes`, and one sentence that says why.",
+        "The faults, worst first: the sections they touch, what the viewer loses, and `blocks` (a viewer loses the thread) or `minor`.",
+        "The order you would tell it in, as a list of the existing section numbers, with splits written `7a 7b`."
+      ],
+      "why": "Judging whether a story can be followed takes a careful read of the words alone, with no pictures and no gate, so the standard model does it before any voice or picture is paid for."
+    },
+    "review_cold": {
+      "about": "look at the finished file's contact sheets as a first-time viewer",
+      "tier": "standard",
+      "brief_max_chars": 3000,
+      "files_max": 3,
+      "file_max_bytes": 30000,
+      "total_max_bytes": 60000,
+      "images_max": 6,
+      "images_min": 1,
+      "image_max_px": 1600,
+      "needs_gate": true,
+      "script_only": false,
+      "returns": [
+        "First line: `pass` or `findings`, and one sentence.",
+        "For each finding: the sheet, the shot id and time printed under the tile, what is wrong, and `blocks` (missing, wrong or unreadable content) or `minor`.",
+        "Only what you can see in the listed images. Leave out everything the automatic checks already cover."
+      ],
+      "why": "A cold review reads the finished film from its sheets without the history of how it was made, so its context is small by design and the standard model is enough."
+    },
+    "decide": {
+      "about": "choose the scope of a piece of work, or approve it",
+      "tier": "lead",
+      "brief_max_chars": 4000,
+      "files_max": 4,
+      "file_max_bytes": 40000,
+      "total_max_bytes": 80000,
+      "images_max": 4,
+      "images_min": 0,
+      "image_max_px": 1600,
+      "needs_gate": false,
+      "script_only": false,
+      "returns": [
+        "First line: the decision, in one sentence.",
+        "At most five reasons, one line each, each tied to a file or an image you were given.",
+        "What must happen next, one line each."
+      ],
+      "why": "A wrong decision about scope or approval is paid for many times over in the work that follows, so this is the only kind that gets the session's own model."
+    },
+    "text": {
+      "about": "rewrite or translate script text",
+      "tier": "standard",
+      "brief_max_chars": 4000,
+      "files_max": 3,
+      "file_max_bytes": 60000,
+      "total_max_bytes": 120000,
+      "images_max": 0,
+      "images_min": 0,
+      "image_max_px": 1600,
+      "needs_gate": false,
+      "script_only": false,
+      "returns": [
+        "First line: `done`, `not done` or `blocked`, and one sentence that says why.",
+        "The files you changed, one full path per line, or the new text itself if the task asks for it in the reply.",
+        "The lines you were unsure of, one each: where it is, and the choice you made."
+      ],
+      "why": "Script text needs a good ear for the language but only the script and a glossary to read, so the standard model does it without pictures."
+    },
+    "summarise": {
+      "about": "condense the listed files into a short text",
+      "tier": "small",
+      "brief_max_chars": 2000,
+      "files_max": 6,
+      "file_max_bytes": 60000,
+      "total_max_bytes": 200000,
+      "images_max": 0,
+      "images_min": 0,
+      "image_max_px": 1600,
+      "needs_gate": false,
+      "script_only": false,
+      "returns": [
+        "The summary itself, no longer than the task asks for (200 words if it does not say).",
+        "No preamble and no closing remarks."
+      ],
+      "why": "Condensing text that is already written takes reading, not judgement, so the small model does it at a fraction of the cost."
+    },
+    "watch": {
+      "about": "wait for a render, a capture, a trace or an encode to finish",
+      "tier": "small",
+      "brief_max_chars": 0,
+      "files_max": 0,
+      "file_max_bytes": 0,
+      "total_max_bytes": 0,
+      "images_max": 0,
+      "images_min": 0,
+      "image_max_px": 1600,
+      "needs_gate": false,
+      "script_only": true,
+      "use": "tools/job.cjs",
+      "how": "node tools/job.cjs start --name=<name> -- <command>, then one `node tools/job.cjs wait <id> --timeout=540` when the next step needs the result",
+      "why": "Waiting is not a judgement: an agent that polls a job pays for its whole context on every look, so a script watches and no model is called."
+    },
+    "check": {
+      "about": "measure a film against the standard's automatic checks",
+      "tier": "small",
+      "brief_max_chars": 0,
+      "files_max": 0,
+      "file_max_bytes": 0,
+      "total_max_bytes": 0,
+      "images_max": 0,
+      "images_min": 0,
+      "image_max_px": 1600,
+      "needs_gate": false,
+      "script_only": true,
+      "use": "tools/gate.cjs",
+      "how": "node tools/gate.cjs <ep> --lang=<lang>, and read its one line of JSON",
+      "why": "Anything a script can measure is measured by the gate, exactly and for nothing, so a model is asked only about what the gate cannot judge."
+    }
+  }
+}

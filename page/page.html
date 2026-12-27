@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>loading</title>
+<!-- The stage of a film. No colour, font or type size is written here: they come from the film's theme (themes/, named by
+     project.json), which tools/lib.cjs serves resolved. /theme.set.js puts it in window.__theme before the film's code runs;
+     page/theme.js turns it into the font faces and into these CSS variables:
+       --c-<key>     a palette colour, and --c-<key>-rgb as "r,g,b" for rgba(); a palette number as it is; --acc is the accent
+       --font-<role> a font stack         --fw-<role>  a weight           --lh-<role>  a line height
+       --fs-<role>   a size in px         --fsr-<role> its size in the reading pass (#type.read, the phone floor)
+       --ls-<role>   letter spacing, em   --lsr-<role> the same in the reading pass
+     What stays written here is structure: which element takes which role, and how strong each shadow and plate is. -->
+<script src="/theme.set.js"></script>
+<style>
+html,body{margin:0;background:var(--c-stage);overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:var(--c-stage)}
+#c{position:absolute;left:0;top:0;width:1920px;height:1080px;display:block}
+#veil{position:absolute;inset:0;background:var(--c-stage);opacity:1;pointer-events:none}
+#type{position:absolute;inset:0;color:var(--c-ink);font-family:var(--font-text);-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#type>div{position:absolute}
+#type>.footer-band{left:0;right:0;bottom:0;background:var(--c-band);pointer-events:none}
+#type>.caption-bands{inset:0;pointer-events:none}
+.caption-bands>div{position:absolute;border-radius:4px}
+.headline{font-family:var(--font-display);font-weight:var(--fw-headline);font-size:var(--fs-headline);line-height:var(--lh-headline);letter-spacing:var(--ls-headline);color:var(--c-ink);text-shadow:0 2px 50px rgba(var(--c-plate-rgb),.7)}
+.headline{text-wrap:balance}
+.pin.word{font-family:var(--font-word);font-weight:var(--fw-word);text-transform:none;letter-spacing:0;font-size:var(--fs-word);color:var(--c-word);text-shadow:none;padding:0!important}.pin.word i{display:none}
+.headline .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.06em 0 .16em;margin:-.06em 0 -.16em}
+.headline .wi{display:inline-block;will-change:transform}
+.mono{font-family:var(--font-mono);font-weight:var(--fw-label);font-size:var(--fs-label);letter-spacing:var(--ls-label);text-transform:var(--tt,uppercase);color:var(--c-label);white-space:nowrap;text-shadow:0 1px 14px rgba(var(--c-plate-rgb),.9)}
+.mono.big{font-size:var(--fs-label-big);letter-spacing:var(--ls-label-big);color:var(--c-ink)}
+.mono.guide{font-size:var(--fs-guide);letter-spacing:var(--ls-guide);color:var(--c-guide)}
+.rule{background:var(--c-ink);transform-origin:0 50%}
+.box{box-sizing:border-box}
+.box.guideplate{--k:0;background:radial-gradient(closest-side,rgba(var(--c-plate-rgb),calc(var(--k)*.9)) 0%,rgba(var(--c-plate-rgb),calc(var(--k)*.8)) 50%,rgba(var(--c-plate-rgb),0) 100%)}
+.box.track{background:rgba(var(--c-ink-rgb),var(--c-track))}
+.box.tick{background:rgba(var(--c-ink-rgb),var(--c-tick))}
+.box.scrim{background:linear-gradient(90deg,rgba(var(--c-plate-rgb),.82) 0%,rgba(var(--c-plate-rgb),.6) 55%,rgba(var(--c-plate-rgb),.15) 100%)}
+.box.mark{font-family:var(--font-mono);font-weight:var(--fw-label);font-size:var(--fs-mark);letter-spacing:var(--ls-mark);text-transform:var(--tt,uppercase);color:var(--c-mark);white-space:nowrap;text-shadow:0 1px 12px rgba(var(--c-plate-rgb),.9)}
+.box.mark i{display:inline-block;width:9px;height:9px;background:var(--c-mark);margin-right:16px;vertical-align:2px}
+.pin{font-family:var(--font-mono);font-weight:var(--fw-label);font-size:var(--fs-pin);letter-spacing:var(--ls-pin);text-transform:var(--tt,uppercase);color:var(--c-ink);white-space:nowrap;text-shadow:0 1px 12px rgba(var(--c-plate-rgb),.95),0 0 3px rgba(var(--c-plate-rgb),.8);line-height:var(--lh-pin)}
+.pin i{position:absolute;background:rgba(var(--c-ink-rgb),var(--c-leader));display:block}
+.pin.t{transform:translate(-50%,-100%);padding-bottom:58px;text-align:center}.pin.t i{left:50%;bottom:6px;width:1.5px;transform-origin:50% 100%}
+.pin.b{transform:translate(-50%,0);padding-top:58px;text-align:center}.pin.b i{left:50%;top:6px;width:1.5px;transform-origin:50% 0}
+.pin.r{transform:translate(0,-50%);padding-left:62px}.pin.r i{left:8px;top:50%;height:1.5px;transform-origin:0 50%}
+.pin.l{transform:translate(-100%,-50%);padding-right:62px}.pin.l i{right:8px;top:50%;height:1.5px;transform-origin:100% 50%}
+.pin.small{font-size:var(--fs-pin-small)}.pin.dim{color:var(--c-pin-dim)}
+/* Reading pass, opt-in (EP.read = true; README «Reading pass»): the film type floor for a 720p file seen on a phone. Every label the
+   viewer must read is at least 30 px at 1080p (20 px at 720p), light grey or white, on a firmer shadow. Page layer only. */
+#type.read .mono{font-size:var(--fsr-label);letter-spacing:var(--lsr-label);color:var(--c-label-read);text-shadow:0 1px 14px rgba(var(--c-plate-rgb),.95),0 0 4px rgba(var(--c-plate-rgb),.85)}
+#type.read .mono.big{font-size:var(--fsr-label-big);letter-spacing:var(--lsr-label-big);color:var(--c-ink)}
+#type.read .mono.guide{font-size:var(--fsr-guide);letter-spacing:var(--lsr-guide);color:var(--c-guide-read);white-space:normal;line-height:var(--lh-guide-read)}
+#type.read .box.mark{font-size:var(--fsr-mark);letter-spacing:var(--lsr-mark);color:var(--c-mark-read)}#type.read .box.mark i{width:11px;height:11px}
+#type.read .pin{font-size:var(--fsr-pin);letter-spacing:var(--lsr-pin);text-shadow:0 1px 14px rgba(var(--c-plate-rgb),1),0 0 4px rgba(var(--c-plate-rgb),.9),0 0 2px rgba(var(--c-plate-rgb),.9)}
+#type.read .pin span{display:inline-block;background:radial-gradient(closest-side,rgba(var(--c-plate-rgb),.72) 0%,rgba(var(--c-plate-rgb),.54) 60%,rgba(var(--c-plate-rgb),0) 100%);padding:12px 30px;margin:-12px -30px}
+#type.read .mono:not(.guide) span{display:inline-block;background:radial-gradient(closest-side,rgba(var(--c-plate-rgb),.72) 0%,rgba(var(--c-plate-rgb),.54) 60%,rgba(var(--c-plate-rgb),0) 100%);padding:12px 30px;margin:-12px -30px}
+#type.read .pin.word span{background:none}
+#type.read .pin.small{font-size:var(--fsr-pin-small)}#type.read .pin.dim{color:var(--c-pin-dim-read)}#type.read .pin.word{font-size:var(--fsr-word);text-shadow:none}#type.read .keyline.name{font-size:var(--fsr-name)}#type.read .keyline.item{white-space:normal}
+.keyline{font-family:var(--font-display);font-weight:var(--fw-keyline);font-size:var(--fs-keyline);line-height:var(--lh-keyline);letter-spacing:var(--ls-keyline);color:var(--c-ink);text-shadow:0 2px 30px rgba(var(--c-plate-rgb),.85),0 0 6px rgba(var(--c-plate-rgb),.7)}
+.keyline.item{font-weight:var(--fw-item);font-size:var(--fs-item);padding-left:var(--list-indent);white-space:nowrap}.keyline.item::before{content:'';position:absolute;left:0;top:.6em;width:26px;height:3px;background:var(--c-ink);box-shadow:0 0 8px rgba(var(--c-plate-rgb),.8)}
+.keyline.name{font-weight:var(--fw-name);font-size:var(--fs-name)}.keyline.item.wrap{white-space:normal}.box.chaprule{background:var(--c-ink)}#type.accent .box.chaprule{background:var(--acc)}#type.read .mono.guide.chapter span{display:inline-block;background:radial-gradient(closest-side,rgba(var(--c-plate-rgb),.72) 0%,rgba(var(--c-plate-rgb),.54) 60%,rgba(var(--c-plate-rgb),0) 100%);padding:12px 30px;margin:-12px -30px}
+#type.accent .headline .w.acc .wi{color:var(--acc)}#type.accent .keyline.item.now::before{background:var(--acc)}#type.accent .pin.now i{background:var(--acc);width:3px}#type.accent .pin.now.r i,#type.accent .pin.now.l i{height:3px;width:auto}
+.cue{pointer-events:none}.cue.ring{box-sizing:border-box;border:4px solid var(--acc);border-radius:50%;box-shadow:0 0 0 1px rgba(var(--c-plate-rgb),.45),0 0 22px rgba(var(--c-plate-rgb),.55),inset 0 0 14px rgba(var(--c-plate-rgb),.4)}
+#type.accent .keyline:not(.item){padding-left:30px}#type.accent .keyline:not(.item)::before{content:'';position:absolute;left:0;top:.18em;bottom:.12em;width:5px;background:var(--acc)}
+.box.hlplate{--k:0;background:radial-gradient(closest-side,rgba(var(--c-plate-rgb),calc(var(--k)*.88)) 0%,rgba(var(--c-plate-rgb),calc(var(--k)*.75)) 55%,rgba(var(--c-plate-rgb),0) 100%)}
+/* opt-in (theme furniture.plate.solid, 0..1: the plate's alpha): every plate behind plan text is a feathered dark rectangle of that strength, not a soft ellipse whose corners let the picture through. theme.js sets --plate-solid and the class. */
+html.plate-solid .box.hlplate{background:rgba(var(--c-plate-rgb),calc(var(--k)*var(--plate-solid)));box-shadow:0 0 30px 20px rgba(var(--c-plate-rgb),calc(var(--k)*var(--plate-solid)));border-radius:24px}
+html.plate-solid #type.read .pin:not(.word) span,html.plate-solid #type.read .mono:not(.guide) span,html.plate-solid #type.read .mono.guide.chapter span{background:rgba(var(--c-plate-rgb),var(--plate-solid));box-shadow:0 0 14px 10px rgba(var(--c-plate-rgb),var(--plate-solid));border-radius:14px}
+.mono.keep,.box.mark.keep,.pin.keep{text-transform:none}
+</style></head>
+<body><div id="stage"><canvas id="c"></canvas><div id="veil"></div><div id="type"></div></div>
+<script src="/page.bundle.js"></script></body></html>

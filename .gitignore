@@ -1,0 +1,24 @@
+# Installed, never written by hand
+node_modules/
+
+# Free to use, not to pass on (ITF Free Font License): tools/fonts.cjs fetches it from Fontshare
+Satoshi-*.woff2
+
+# This computer: where its programs are (machine.example.json is the file to copy) and the doctor's report on it
+machine.json
+doctor.json
+
+# Built by the proofs: copies of films, frames, plates and encodes (gigabytes), each proof in its own folder under it
+proof/work/
+
+# Built by the tools when a film is built inside the engine (a project's "work" folder is out/ unless it names another)
+templates/project/out/
+out/
+
+# Python's compiled files
+__pycache__/
+*.pyc
+
+# What a write that is made whole by a rename leaves when it is stopped half way
+*.tmp
+*.tmp.js

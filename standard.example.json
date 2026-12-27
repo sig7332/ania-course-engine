@@ -1,0 +1,63 @@
+{
+  "_": "The standard of a project (RULES.md, rule 6): what blocks approval, in words, and the automatic checks with their thresholds. Copy it to the project's root as standard.json (or name its place in project.json: \"standard\": \"<path>\"), prove it on ONE pilot episode with tools/gate.cjs, then fix it with tools/standard.cjs freeze. Every check of engine/checks/ that needs only the film's page and data is on here with its default params; each check's file explains its params. The three plan checks (plan_coverage, plan_layout, cue_bound) judge a film written with a text plan (page/plan.js film(), as templates/project is): for a film without one, give each \"optional\": true or turn it off. no_typed_look judges a project without \"legacy\" only. The type floor (type_floor: min_px) is not written here: it is the theme's type.floors.label, and a number written here would win over the theme. Changing anything in this file changes its hash, and every gate result made before the change stops counting.",
+  "bar": [
+    "Blocks approval (must fix) only if a viewer would get the film wrong or could not read it.",
+    "Missing: a key item, rule, list entry or summary thesis the voice says never appears on screen while it is said, or only for too short to read.",
+    "Wrong: the screen says something different in meaning from the voice, shows a wrong number or name, or contradicts it.",
+    "Unreadable: text a viewer needs is blank, cut, clipped, covered or crossed so it cannot be read.",
+    "Broken picture: corrupted, black or empty frames that look like a fault.",
+    "Does not block (should fix): readable layout overlaps (a label over an object), lines a little early, late or lingering, rewording that keeps the meaning, dim shots, footers over unimportant areas, style."
+  ],
+  "checks": {
+    "no_dashes": {
+      "on": true,
+      "params": { "skip": [] }
+    },
+    "no_typed_look": {
+      "on": true,
+      "params": { "except": [], "neutral": ["0xffffff", "0x000000"] }
+    },
+    "clock": {
+      "on": true,
+      "params": { "tol": 0.05, "same_text": true, "word_count": true }
+    },
+    "page_loads": {
+      "on": true,
+      "params": { "seek": true, "every": 2, "ignore": [] }
+    },
+    "text_used": {
+      "on": true,
+      "params": { "except": [], "every": 2, "seek": true }
+    },
+    "type_floor": {
+      "on": true,
+      "params": { "every": 2, "min_opacity": 0.5, "margin": 16, "exempt": [], "outside_ok": [] }
+    },
+    "type_overlap": {
+      "on": true,
+      "params": { "every": 2, "max_overlap_px2": 200, "min_opacity": 0.5, "pairs_ok": [] }
+    },
+    "plan_coverage": {
+      "on": true,
+      "params": { "min_seconds_per_word": 0.3, "floor": 1.2, "late_ok": 1.0, "min_opacity": 0.5 }
+    },
+    "plan_layout": {
+      "on": true,
+      "params": { "every": 2, "max_overlap_px2": 200, "min_opacity": 0.5, "box_tol": 12, "pairs_ok": [], "outside_ok": ["guide"] }
+    },
+    "cue_bound": {
+      "on": true,
+      "params": { "max_px": 12, "settle": 0.6, "samples": 3, "lamp_lit": 0.5 }
+    },
+    "frames_ok": {
+      "on": true,
+      "params": { "max_same": 45, "same_diff": 0.012, "black_mean": 0.8, "white_mean": 245, "black_edge_s": 1.0, "black_ok": [], "holds": [], "step": 1 }
+    }
+  },
+  "review": {
+    "tile_px": 400,
+    "frames_per_shot": 3,
+    "sheet_max_px": 1600,
+    "sheets_max": 6
+  }
+}

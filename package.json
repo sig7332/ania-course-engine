@@ -1,0 +1,15 @@
+{
+  "name": "film-engine",
+  "private": true,
+  "type": "module",
+  "description": "Production engine for narrated films: one page per film, every frame a pure function of time. Extracted from the ANIA course series (21 Dec 2026).",
+  "dependencies": {
+    "postprocessing": "^6.39.6",
+    "three": "^0.187.0",
+    "tone": "^15.1.22"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "playwright": "^1.65.0"
+  }
+}

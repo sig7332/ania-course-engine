@@ -1,0 +1,22 @@
+{
+  "_": "A film project for the engine. Paths are relative to this file. What is built goes to out/ (key \"work\" moves it). pilot: the one episode that can be built before the standard is frozen (engine RULES.md, rule 6). main_lang: the language every tool takes when --lang is not given (this template's one episode is in Spanish). voices: the voice that reads each language (tools/voz.mjs); the take in episodes/e01_demo/es/takes was recorded with this one, so a build records nothing.",
+  "pilot": "e01_demo",
+  "main_lang": "es",
+  "scripts": {
+    "base": "scripts",
+    "es": "v{nn}_{id}.md"
+  },
+  "finish": {
+    "aac_coder": "fast",
+    "aac_kbps": 256,
+    "chat_aac_kbps": 96,
+    "chat_mono": true
+  },
+  "voices": {
+    "es": {
+      "id": "84854979e66846989bc6c5855f53268f",
+      "lang": "es",
+      "speed": 1
+    }
+  }
+}

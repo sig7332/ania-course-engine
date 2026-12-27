@@ -1,0 +1,32 @@
+[
+ {
+  "word": "Esta",
+  "start": 0.32,
+  "end": 0.618
+ },
+ {
+  "word": "es",
+  "start": 0.661,
+  "end": 0.704
+ },
+ {
+  "word": "una",
+  "start": 0.746,
+  "end": 0.832
+ },
+ {
+  "word": "prueba",
+  "start": 0.874,
+  "end": 1.13
+ },
+ {
+  "word": "del",
+  "start": 1.173,
+  "end": 1.258
+ },
+ {
+  "word": "motor.",
+  "start": 1.301,
+  "end": 1.756
+ }
+]

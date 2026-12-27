@@ -1,0 +1,133 @@
+{
+  "_": "The standard of the ANIA course series, for the proof project (proof/ania.project.json names this file). The bar is the series' own approval bar (serie/REVIEW_BAR.md, owner, 19 Dec 2026). The generic checks run with their defaults, which the delivered films pass; the only values set for this series are in frames_ok and come from the series' own finished-file reports (salida/<lang>/NN_<id>_check.txt): white over 200 is the series' own level, episode 1.1 opens on about 10 seconds of black in both languages, and episode 5.4 in English has a black beat at 141.6 to 142.2 s.",
+  "_lesson": "The lesson checks (engine/checks, ported from the series' own gate; checks/_series/standard.cjs lists them as the series ran them) run through the same gate, on the same page, after the generic ones. Params left out take each check's defaults, which are the series' values. Three things differ from the series' own gate, all for one reason: its passes over drawn frames take about 12 minutes of the GPU for one film (607 frames for episode 3.2 in English) and were not to be run while this standard was written. (1) labels_blank, inworld_legible and overtext, which judge in-world words on drawn frames, are listed with their params and are OFF: turn them on and prove them on the pilot before this standard is frozen. Until then page text over page text is still judged by type_overlap. (2) page_legible runs with bright false: BRIGHT is only ever listed for the reviewer, never counted, and reading it draws every moment. (3) The ten checks the series ran on its Spanish films only (params.langs) take the type layer without drawing (draw none, the same value in all ten so that they share one pass over the film); the series drew every sample (draw all), which adds the in-world words to caption_over_world and duplicate_text, two checks that list and never block.",
+  "bar": [
+    "Blocks approval (must fix) only if a student would get the lesson wrong or could not read it.",
+    "Missing: a key item, rule, list entry or summary thesis the voice says never appears on screen while it is said (or only for too short to read).",
+    "Wrong: the screen says something different in meaning from the voice, shows a wrong number or name, or contradicts it.",
+    "Unreadable: text a student needs is blank, cut, clipped, covered or crossed so it cannot be read.",
+    "Broken picture: corrupted, black or empty frames that look like a fault.",
+    "Does not block (should fix): readable layout overlaps (a label over an object), lines a little early, late or lingering, rewording that keeps the meaning, dim shots, footers over unimportant areas, style."
+  ],
+  "checks": {
+    "no_dashes": {
+      "on": true,
+      "params": { "skip": [] }
+    },
+    "clock": {
+      "on": true,
+      "params": { "tol": 0.05, "same_text": true, "word_count": true }
+    },
+    "page_loads": {
+      "on": true,
+      "params": { "seek": true, "every": 2, "ignore": [] }
+    },
+    "text_used": {
+      "on": true,
+      "params": { "except": [], "every": 2, "seek": true }
+    },
+    "type_floor": {
+      "on": true,
+      "params": { "every": 2, "min_px": 44, "min_opacity": 0.5, "margin": 16, "exempt": [], "outside_ok": [] }
+    },
+    "type_overlap": {
+      "on": true,
+      "params": { "every": 2, "max_overlap_px2": 200, "min_opacity": 0.5, "pairs_ok": [] }
+    },
+    "frames_ok": {
+      "on": true,
+      "params": {
+        "max_same": 45,
+        "same_diff": 0.012,
+        "black_mean": 0.8,
+        "white_mean": 200,
+        "black_edge_s": 1.0,
+        "black_ok": { "e01_1.1": [[0, 10.6]], "e26_5.4/en": [[141.5, 142.3]] },
+        "holds": [],
+        "step": 1
+      }
+    },
+    "pace": {
+      "on": true,
+      "params": {}
+    },
+    "spoken_coverage": {
+      "on": true,
+      "params": {}
+    },
+    "big_text_spoken": {
+      "on": true,
+      "params": {}
+    },
+    "count_consistent": {
+      "on": true,
+      "params": {}
+    },
+    "chapter_early": {
+      "on": true,
+      "params": {}
+    },
+    "page_legible": {
+      "on": true,
+      "params": { "bright": false }
+    },
+    "labels_blank": {
+      "on": false,
+      "params": {}
+    },
+    "inworld_legible": {
+      "on": false,
+      "params": {}
+    },
+    "overtext": {
+      "on": false,
+      "params": { "by_lang": { "es": { "sustained": { "on": true } } } }
+    },
+    "cues_resolved": {
+      "on": true,
+      "params": { "langs": ["es"], "draw": "none" }
+    },
+    "think_clear": {
+      "on": true,
+      "params": { "langs": ["es"], "draw": "none" }
+    },
+    "timing_literal": {
+      "on": true,
+      "params": { "langs": ["es"], "draw": "none" }
+    },
+    "count_covered": {
+      "on": true,
+      "params": { "langs": ["es"], "draw": "none" }
+    },
+    "summary_words": {
+      "on": true,
+      "params": { "langs": ["es"], "draw": "none" }
+    },
+    "take_text": {
+      "on": true,
+      "params": { "langs": ["es"], "draw": "none" }
+    },
+    "caption_over_world": {
+      "on": true,
+      "params": { "langs": ["es"], "draw": "none" }
+    },
+    "accent_hits": {
+      "on": true,
+      "params": { "langs": ["es"], "draw": "none" }
+    },
+    "shown_early": {
+      "on": true,
+      "params": { "langs": ["es"], "draw": "none" }
+    },
+    "duplicate_text": {
+      "on": true,
+      "params": { "langs": ["es"], "draw": "none" }
+    }
+  },
+  "review": {
+    "tile_px": 400,
+    "frames_per_shot": 3,
+    "sheet_max_px": 1600,
+    "sheets_max": 6
+  }
+}
