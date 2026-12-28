@@ -29,7 +29,8 @@ const M = {};
 const TRACER = !LEGACY && ((THEME.grade || {}).preview_materials === 'tracer');
 // wall: the page's 0x4a4a4a is 0.07 linear, the tracer's wall about 0.3 (0x949494). blued: the page's 0x1d2128 is about 0.015, the tracer's mean (0.045, 0.05, 0.062) is 0x3b3f46. The other materials are left as they are.
 const TR = { wall: { color: 0x949494, roughness: .85 }, blued: { color: 0x3b3f46, roughness: .34 } };
-const std = (cy, o) => { const m = new THREE.MeshStandardMaterial(o); m.userData.cy = typeof cy === 'string' ? { m: cy } : cy; return m; };
+export const std = (cy, o) => { const m = new THREE.MeshStandardMaterial(o); m.userData.cy = typeof cy === 'string' ? { m: cy } : cy; return m; };
+export const LIBRARY = {};               // more materials for mat(), by name: world/outdoor.js adds its own when a film imports it
 export function mat(name) {
   if (M[name]) return M[name];
   const more = themed(name);
@@ -47,7 +48,7 @@ export function mat(name) {
     ink: () => std('inkblack', { color: 0x050505, roughness: .6 }),
     string: () => std('string', { color: 0x8f8876, roughness: 1 }),
     glass: () => { const g = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .04, metalness: 0, transmission: 0, transparent: true, opacity: .1, envMapIntensity: 2, depthWrite: false, side: THREE.DoubleSide }); g.userData.cy = { m: 'glass' }; return g; },
-  })[name]; if (!m) throw new Error('no material ' + name);
+  })[name] || LIBRARY[name]; if (!m) throw new Error('no material ' + name);
   const made = m(); if (TRACER && TR[name]) { made.color.set(TR[name].color); made.roughness = TR[name].roughness; }
   Object.assign(made.userData.cy, more); return (M[name] = tintPage(made, more));
 }
@@ -98,7 +99,7 @@ const _e = new THREE.Euler(), _q = new THREE.Quaternion(), _v = new THREE.Vector
 
 // ---------------------------------------------------------------- the world
 export class World {
-  constructor(ctx) { this.ctx = ctx; this.scene = new THREE.Scene(); this.scene.background = new THREE.Color(0x000000); this.props = {}; this.lights = []; this.many = []; this.exposure = 1; this.camState = {}; this.home = null; this.onReset = []; }
+  constructor(ctx) { this.ctx = ctx; this.scene = new THREE.Scene(); this.scene.background = new THREE.Color(0x000000); this.props = {}; this.lights = []; this.many = []; this.exposure = 1; this.camState = {}; this.home = null; this.onReset = []; this.onSync = []; }
   prop(name, g, always = false) { g.name = name; g.userData.prop = true; g.userData.always = always; this.props[name] = g; this.scene.add(g); return g; }
   // a light of the set. Its colour is the theme's for that id (lights: { <id>: { rgb } }), else its own (o.rgb), else white;
   // only a colour that is not white is written into its description, so a white light is sent as it always was
@@ -112,10 +113,10 @@ export class World {
     for (const m of this.many) m.clear(); for (const o of (window.__live || [])) o.visible = false; this.exposure = 1; this.camState = {}; for (const f of this.onReset) f(); }
   show(...names) { for (const n of names) { const p = this.props[n]; if (!p) throw new Error('no prop ' + n); p.visible = true; } }
   // after a shot's update: effective fade and visibility of every mesh, layers for the page
-  sync() { const walk = (o, vis, fade) => { vis = vis && o.visible; fade *= o.userData.fade ?? 1; o._ev = vis; o._ef = fade;
+  sync(cam) { const walk = (o, vis, fade) => { vis = vis && o.visible; fade *= o.userData.fade ?? 1; o._ev = vis; o._ef = fade;
       if (o.isMesh && !o.userData.live && o.material.userData.cy) { o.layers.set(fade < .5 ? L_OFF : (o.userData.layer ?? L_SET)); if (o.material.userData.v !== undefined && !o.userData.many) { const k = o.material.userData.v * (o.userData.emit ?? 1), c = o.material.userData.cy.rgb; c ? o.material.color.setRGB(k * c[0], k * c[1], k * c[2]) : o.material.color.setScalar(k); } }
       for (const c of o.children) walk(c, vis, fade); };
-    walk(this.scene, true, 1); for (const m of this.many) m.commit(); this.scene.updateMatrixWorld(true); }
+    walk(this.scene, true, 1); for (const f of this.onSync) f(cam); for (const m of this.many) m.commit(); this.scene.updateMatrixWorld(true); }
   mode() { }
   describe() { const geoms = [], seen = new Map(), defs = [], texs = new Set();
     for (const o of this.meshes) { const g = o.geometry; if (!seen.has(g.uuid)) { seen.set(g.uuid, geoms.length); const pos = g.attributes.position.array, idx = g.index ? Uint32Array.from(g.index.array) : Uint32Array.from({ length: pos.length / 3 }, (_, i) => i); geoms.push({ id: geoms.length, pos: Float32Array.from(pos), idx, uv: g.attributes.uv ? Float32Array.from(g.attributes.uv.array) : null, nor: g.attributes.normal ? Float32Array.from(g.attributes.normal.array) : null }); }
@@ -123,13 +124,13 @@ export class World {
     return { defs, geoms, tex: [...texs], lights: this.lights.map(l => ({ type: l.isSpotLight ? 'spot' : l.isRectAreaLight ? 'area' : 'point', w: l.width, h: l.height, ...l.userData.light })) }; }
   // (a light's radius is sent negative when it must leave no highlight: its mirror image would sit in the picture)
   // 20 numbers a slot: a 4x4 world matrix, then a, b, c, d. camera: fov, focus distance, f-stop, 0. light: intensity, cone angle,
-  // penumbra, radius. mesh: fade (0 hidden), emit, tone, 0. An InstancedMesh takes one slot per place.
+  // penumbra, radius. mesh: fade (0 hidden), emit, tone, flow (the clock of water; 0 for everything else). An InstancedMesh takes one slot per place.
   slots(cam) { let n = 1 + this.lights.length; for (const o of this.meshes) n += o.userData.many ? o.userData.many.n : 1; const A = new Float32Array(n * 20); let k = 0;
     const put = (m, a, b, c, d) => { m.toArray(A, k * 20); A[k * 20 + 16] = a; A[k * 20 + 17] = b; A[k * 20 + 18] = c; A[k * 20 + 19] = d; k++; };
     cam.updateMatrixWorld(); put(cam.matrixWorld, cam.fov, this.camState.focus ?? 10, this.camState.fstop ?? 0, 0);
     for (const l of this.lights) { if (l.isSpotLight) { _m.lookAt(l.getWorldPosition(_v), l.target.getWorldPosition(_s), THREE.Object3D.DEFAULT_UP); _m.setPosition(_v); put(_m, l._ev === false ? 0 : l.intensity, l.angle, l.penumbra, (l.userData.light.radius ?? .01) * (l.userData.light.id === 'key' && this.keyGloss === false ? -1 : 1)); } else put(l.matrixWorld, l._ev === false ? 0 : l.intensity, 0, 0, l.userData.light.radius ?? .01); }
     for (const o of this.meshes) { const mn = o.userData.many; if (mn) for (let i = 0; i < mn.n; i++) { _m.multiplyMatrices(o.matrixWorld, mn.M[i]); put(_m, o._ev ? o._ef * mn.f[i] : 0, mn.e[i], mn.tone[i], 0); }
-      else put(o.matrixWorld, o._ev ? o._ef : 0, o.userData.emit ?? 1, o.userData.tone ?? 1, 0); }
+      else put(o.matrixWorld, o._ev ? o._ef : 0, o.userData.emit ?? 1, o.userData.tone ?? 1, o.userData.flow ?? 0); }
     return A; }
 }
 export { THREE, rng };

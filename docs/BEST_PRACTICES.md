@@ -76,6 +76,15 @@ What two finished productions (the ANIA course films and an animated stage prese
 - Figures count up to their value and never past it.
 - A label touches or points at its object, and leaves with it.
 
+**Choosing the look**
+
+- One look per course, chosen on the pilot. The dark bench (`ania`, `taller`) keeps the eye on one object and is the safest for text. Daylight (`daylight`) suits places, scale, history, nature and openings. It gives the text more to compete with.
+- Outdoors, keep words on their dark plates, put them over sky or water and not over detail, and judge them at phone size.
+- Put the sun to one side of the camera, not behind it: side light shows the shape of stone and metal.
+- Give a shot three distances: something near, the subject, and mountains or water far away.
+- A flat gold or copper surface mirrors the sky and can look plain or dark. Curved ones shine.
+- Trace two frames of each mood before choosing. The preview does not show the real stone, metal or water.
+
 **Look cheaply before drawing dearly**
 
 1. `tools/shot.cjs`: single frames, in seconds.
@@ -111,7 +120,7 @@ What two finished productions (the ANIA course films and an animated stage prese
 
 ## 6. Finishing
 
-- Say whether the film has colour (`"colour": true` in `plan.json`).
+- Say whether the film has colour (`"colour": true` in `plan.json`). Without it the film is encoded in black and white, and only a line in the encode log says so. A film with the daylight look keeps its colour by itself.
 - Listen to the whole mix once: the start and end of each take, and no music louder than the voice.
 - Watch the finished file from start to end, once, with sound. No check replaces it.
 - The small copy for messaging is not the master. Say which file is which.

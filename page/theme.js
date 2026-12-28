@@ -43,6 +43,8 @@ export function cssVars(t = T) {
   v['--list-indent'] = t.furniture.list.indent + 'px';
   const solid = t.furniture.plate && t.furniture.plate.solid;      /* opt-in: a solid plate behind plan text (page.html .plate-solid); --plan-plate makes it that strong at the least (plan.js) */
   if (typeof solid === 'number' && solid > 0) { v['--plate-solid'] = String(solid); v['--plan-plate'] = '1'; }
+  const scrim = t.furniture.plate && t.furniture.plate.scrim;      /* opt-in: how strong the shade behind a film's title is (absent: 1, as always) */
+  if (typeof scrim === 'number') v['--scrim'] = String(scrim);
   return v;
 }
 for (const [k, x] of Object.entries(cssVars())) document.documentElement.style.setProperty(k, x);

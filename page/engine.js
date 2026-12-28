@@ -100,7 +100,7 @@ export async function run(EP) {
   const dof = new DepthOfFieldEffect(blankCam, { focusDistance: 10, focusRange: 10, bokehScale: 2, resolutionScale: .5 });
   const G = THEME.grade;      // the theme's grade: the values a frame has unless its shot says otherwise (set at every seek, below)
   const bloom = new BloomEffect({ intensity: G.bloom, luminanceThreshold: G.bloom_threshold, luminanceSmoothing: G.bloom_smoothing, mipmapBlur: true, radius: G.bloom_radius, levels: 8 });
-  const tone = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }), monoFx = new HueSaturationEffect({ saturation: G.saturation - 1 }), grade = new BrightnessContrastEffect({ brightness: G.brightness, contrast: G.contrast });
+  const tone = new ToneMappingEffect({ mode: G.tone === 'agx' ? ToneMappingMode.AGX : ToneMappingMode.ACES_FILMIC }), monoFx = new HueSaturationEffect({ saturation: G.saturation - 1 }), grade = new BrightnessContrastEffect({ brightness: G.brightness, contrast: G.contrast });
   const grain = LEGACY ? new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false }) : new FrameGrain(); grain.blendMode.opacity.value = G.grain;      // a legacy film keeps the grain it was approved with
   const vig = new VignetteEffect({ offset: G.vignette_offset, darkness: G.vignette });
   const split = G.split && G.split.strength > 0 ? new SplitTint(G.split) : null;      // only a theme that asks for it adds this effect: without it the chain is the one every delivered film was graded with
@@ -176,7 +176,7 @@ export async function run(EP) {
     let e = built[0]; for (const x of built) if (t >= x.t0) e = x; const b = e.b, u = t - e.t0, dur = e.t1 - e.t0;
     if (cur !== b) { cur = b; pass.scene = b.scene || W.scene; pass.camera = b.camera; dof.camera = b.camera; composer.setMainCamera(b.camera); }
     // shot code reads the world's clock: at() and line() inside update() see the clock the shots were built on, not the film's with its breaths
-    W.reset(); if (TIME !== TIMEF) setTime(TIME); try { b.update(t, u, dur); } finally { if (TIME !== TIMEF) setTime(TIMEF); } W.sync(b.camera);
+    W.reset(); W.flowTime = t; if (TIME !== TIMEF) setTime(TIME); try { b.update(t, u, dur); } finally { if (TIME !== TIMEF) setTime(TIMEF); } W.sync(b.camera);
     const p = b.post || {}, f = Math.round(t * 30), usePlate = !opt.raster && b.man && f >= b.f0 && f <= b.f1 && (!b.man.have || b.man.have[f - b.f0]);
     const fw = t * 30, fl = Math.floor(fw + 1e-6), mx = fw - fl, blend = usePlate && holds.length && mx > 1e-4 && mx < 1 - 1e-4 && fl >= b.f0 && fl + 1 <= b.f1 && (!b.man.have || (b.man.have[fl - b.f0] && b.man.have[fl + 1 - b.f0]));
     if (blend) { const ld = async g => { const tx = await exr.loadAsync(`/plates/${LANG}/${b.id}/f_${String(g - b.f0).padStart(5, '0')}.exr`); tx.colorSpace = THREE.LinearSRGBColorSpace; tx.minFilter = tx.magFilter = THREE.LinearFilter; tx.generateMipmaps = false; tx.needsUpdate = true; return tx; };
@@ -190,7 +190,7 @@ export async function run(EP) {
     const cs = W.camState || {}; dof.cocMaterial.focusDistance = cs.focus ?? 10; dof.cocMaterial.focusRange = (cs.focus ?? 10) * (cs.fstop ? cs.fstop * .22 : 1e4); dof.bokehScale = cs.fstop ? Math.min(5, 9 / cs.fstop) : 0; dofPass.enabled = !usePlate && !!cs.fstop;
     expo.fullscreenMaterial.uniforms.uE.value = (p.exposure ?? 1) * (W.exposure ?? 1) * (usePlate ? (EP.plateGain ?? 1) : 1) * G.exposure;
     bloom.intensity = p.bloom ?? G.bloom; bloom.luminanceMaterial.threshold = p.threshold ?? G.bloom_threshold; vig.darkness = p.vignette ?? G.vignette; grain.blendMode.opacity.value = p.grain ?? G.grain;
-    monoFx.saturation = -(1 - Math.min(1, Math.max(0, p.saturation ?? EP.saturation ?? G.saturation)));      /* 0 = black and white (the default theme, unless an episode asks), up to 1 = the colours as rendered */
+    monoFx.saturation = -(1 - Math.min(G.tone === 'agx' ? 1.5 : 1, Math.max(0, p.saturation ?? EP.saturation ?? G.saturation)));      /* 0 = black and white (the default theme, unless an episode asks), up to 1 = the colours as rendered; AgX takes some colour out of what is bright, so with it a theme may put back up to 1.5 */
     grade.uniforms.get('contrast').value = p.contrast ?? G.contrast; grade.uniforms.get('brightness').value = p.brightness ?? G.brightness;
     if (!LEGACY) grain.uniforms.get('uFrame').value = Math.round(tf * 30);      /* the grain of a frame: a pure function of the film's frame number */
     const fi = b.fadeIn ? ramp(u, 0, b.fadeIn) : 1, fo = b.fadeOut ? 1 - ramp(u, dur - b.fadeOut, dur) : 1; veil.style.opacity = (1 - Math.min(fi, fo)).toFixed(3);

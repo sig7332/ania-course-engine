@@ -71,7 +71,9 @@ function project(opt = {}) {
   // is an error, and so is a theme file that cannot be read as one JSON object (cut short, empty, a list): the error names
   // the file. A theme whose accent has less contrast than its own palette.contrast asks is refused (exit code 2 in the
   // rule tools). The project's theme is read here, so a broken one stops every tool at once and not a page half way.
-  const themesDir = path.join(ENGINE, 'themes'), DEFAULT = 'ania', PAGE_TIER = ['palette', 'type', 'grade', 'furniture'], GROUPS = [...PAGE_TIER, 'materials', 'lights', 'sound'];
+  const themesDir = path.join(ENGINE, 'themes'), DEFAULT = 'ania', PAGE_TIER = ['palette', 'type', 'grade', 'furniture'], GROUPS = [...PAGE_TIER, 'materials', 'lights', 'sound', 'sky'];
+  // keys a theme may add that the default theme does not hold (so the resolved look of every film that uses none of them stays the same, byte for byte)
+  const OUTDOORS = ['stone', 'rock', 'gold', 'copper', 'bronze', 'verdigris'], TONES = ['aces', 'agx'];
   const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v), isHex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v), isNum = v => typeof v === 'number' && Number.isFinite(v);
   const triple = v => Array.isArray(v) && v.length === 3 && v.every(x => isNum(x) && x >= 0);
   // a key the object itself has: "toString" and "constructor" are in every object, and are not keys of a theme
@@ -101,6 +103,8 @@ function project(opt = {}) {
     const bad = why => { throw new Error('theme ' + file + ': ' + why); };
     const walk = (o, d, at) => { for (const [k, v] of Object.entries(o)) { const w = at + k;
       if (w === 'grade.split') { if (v !== null && !(isObj(v) && Object.keys(v).sort().join() === 'highlights,shadows,strength' && isHex(v.shadows) && isHex(v.highlights) && isNum(v.strength) && v.strength >= 0 && v.strength <= 1)) bad('grade.split is null or { "shadows": "#rrggbb", "highlights": "#rrggbb", "strength": 0 to 1 }'); continue; }
+      if (w === 'grade.tone') { if (!TONES.includes(v)) bad('grade.tone is one of ' + TONES.join(', ') + ', not ' + JSON.stringify(v)); continue; }
+      if (w === 'furniture.plate.scrim') { if (!(isNum(v) && v >= 0 && v <= 1)) bad('furniture.plate.scrim is a number from 0 to 1, not ' + JSON.stringify(v)); continue; }
       if (w === 'type.fonts') { if (!(Array.isArray(v) && v.length && v.every(f => isObj(f) && isFamily(f.family) && isNum(f.weight) && f.weight >= 1 && f.weight <= 1000 && typeof f.file === 'string' && f.file && !/[\u0000-\u001f]/.test(f.file) && !path.isAbsolute(f.file) && !path.win32.isAbsolute(f.file) && !f.file.split(/[\\/]/).includes('..')))) bad('type.fonts is a list of { "family", "weight", "file" } with the file under the project\'s assets folder (a family is letters, digits, spaces and - _ . only; a weight is 1 to 1000)'); continue; }
       if (!has(d, k)) bad('unknown key ' + w + ' (the keys are those of ' + path.join(themesDir, DEFAULT + '.json') + ')');
       if (isObj(d[k])) { if (!isObj(v)) bad(w + ' must be an object'); walk(v, d[k], w + '.'); }
@@ -112,9 +116,10 @@ function project(opt = {}) {
       if (!GROUPS.includes(g)) bad('unknown group ' + g + ' (the groups are ' + GROUPS.join(', ') + ')');
       if (!only.includes(g)) bad('an episode\'s theme.json may set only the page tier (' + only.join(', ') + '), not ' + g + ': the trace and the sound belong to the project\'s theme');
       if (!isObj(v)) bad(g + ' must be an object');
-      if (g === 'materials') { for (const [m, x] of Object.entries(v)) { if (!has(def.materials, m)) bad('no library material ' + m + ' (they are ' + Object.keys(def.materials).join(', ') + ')');
+      if (g === 'materials') { for (const [m, x] of Object.entries(v)) { if (!has(def.materials, m) && !OUTDOORS.includes(m)) bad('no library material ' + m + ' (they are ' + [...Object.keys(def.materials), ...OUTDOORS].join(', ') + ')');
         if (!isObj(x) || Object.keys(x).some(k => k !== 'tint' && k !== 'rough') || (x.tint !== undefined && !triple(x.tint)) || (x.rough !== undefined && !(isNum(x.rough) && Math.abs(x.rough) <= 1))) bad('materials.' + m + ' is { "tint": [r, g, b] linear and not negative, "rough": a shift between -1 and 1 }'); } }
       else if (g === 'lights') { for (const [id, x] of Object.entries(v)) if (!isObj(x) || Object.keys(x).join() !== 'rgb' || !triple(x.rgb)) bad('lights.' + id + ' is { "rgb": [r, g, b] } linear and not negative'); }
+      else if (g === 'sky') { if (Object.keys(v).join() !== 'mood' || typeof v.mood !== 'string' || !v.mood) bad('sky is { "mood": "<a name of MOODS in world/outdoor.js>" }'); }
       else walk(v, def[g], g + '.');
     } };
   // contrast between two sRGB colours, as WCAG counts it (1 to 21)

@@ -43,7 +43,7 @@ What trips first on a new PC:
 - `--tier=A` is not a preview: it makes the film itself tier A. The preview is `--preview=A`. To trace a film again at another tier, move its plates folder aside first.
 - A material that uses a scanned surface (`wall`, `floor`, `concrete`) needs its files in the project's `assets/tex`. The template ships them; a project that lacks them fails at the trace, and the trace job's log names the missing file.
 - A capture or a trace that was killed leaves its lock: `node tools/lock.cjs status`, then release it by its id. The driver never clears a lock by guessing.
-- Every proof but `proof/sample.cjs` needs the course series beside the engine, which is not in this repository: they are for the engine's maintainers. On a builder's PC the proof of an installation is `node proof/sample.cjs`.
+- Every proof but `proof/sample.cjs` and `proof/daylight.cjs` needs the course series beside the engine, which is not in this repository: they are for the engine's maintainers. On a builder's PC the proof of an installation is `node proof/sample.cjs`.
 
 ## What the engine holds
 
@@ -51,8 +51,10 @@ What trips first on a new PC:
 | --- | --- |
 | `page/` | The page: `engine.js` (renderer, grade, plates under the live layer, `window.__seek(t)`), `type.js` (text from the script, cues on the voice), `plan.js` (the text plan: every text of the page as data), `devices.js` (shots, cameras, holds, lamps, cues that refuse to be wrong), `theme.js`, `furniture.js`, `kit.js`, `points.js`, `page.html` |
 | `world/world.js` | `World`, the material library, marked textures, layers |
-| `themes/` | A film's look as one JSON file: `ania.json` (the default, documents every key), `taller.json` (colour visible, cool shadows, teal accent) |
+| `world/outdoor.js` | Open daylight: sky, sun, distance air, water, mountains, and the materials stone, rock, gold, copper, bronze and verdigris (see "Daylight") |
+| `themes/` | A film's look as one JSON file: `ania.json` (the default, documents every key), `taller.json` (colour visible, cool shadows, teal accent), `daylight.json` (outdoors, full colour) |
 | `templates/project/` | The starting project: script, episode, text plan, standard, fonts, the scanned concrete the library materials need, one recorded take. Its `README.md` explains the files |
+| `templates/daylight/` | The template's episode set outdoors: one file to copy over a new project's `episode.js` |
 | `tools/` | Every command below; `lib.cjs` and `settings.py` (engine, project, machine), `rules.cjs` (the six rules' shared core) |
 | `checks/` | The gate's checks: generic ones for any film (among them `no_typed_look`: a film without `legacy` puts no style sheet of its own into the page, writes no CSS with `!important` and types no colour, the look is its theme's), the three plan checks, and the course's lesson checks in `checks/_series/`. What a check needs of the look (the footer band's brightness, the type floors, the accent) it reads from the film's resolved theme through `checks/_look.cjs`; the default theme holds the course's numbers |
 | `cycles/` | The path trace: export from the page, `render.py` for Blender, manifests, audits |
@@ -150,6 +152,26 @@ Every key is optional; paths are relative to the file; `{ep} {lang} {work} {root
 
 One JSON file holds a look. In `project.json`: `"theme": "taller"`, or a path to your own file, which gives only what it changes and may say `"extends": "taller"`. Three tiers: the page (palette, type, grade, furniture: free, nothing is traced again; an episode may override them in `<episodes>/<ep>/theme.json`), the trace (material tints, light colours: only the frames they touch get new hashes) and the sound (`tools/sonido.py` reads it). An unknown key, a colour not written `#rrggbb`, or an accent under the theme's own contrast rule stops every tool at once. In a film's code never type a colour: `import { THEME, accentLinear } from '@engine/page/theme.js'`. A changed theme makes a gate result stale, shows every shot to the reviewer again and draws every frame again. New projects get grain that is the same on every draw of a frame, so any range can be captured again alone; projects with `legacy` keep the grain they were approved with.
 
+## Daylight
+
+A second look for films set outdoors. It is off unless a film asks for it, and a film that does not use it keeps every frame it had. To see it:
+
+```
+node tools/new.cjs <folder> --name="My course" --theme=daylight
+copy templates/daylight/episode.js over <folder>/episodes/e01_demo/episode.js
+node tools/shot.cjs e01_demo "2.5,6.5" --project=<folder> --plates=0
+```
+
+In a film's world: `import { daylight, water, ridge } from '@engine/world/outdoor.js'`, then `daylight(W)`, `water(W, { size, y })`, `ridge(W, { at, length, height })`, and `box(..., 'stone', ...)` with the new material names. The head of `world/outdoor.js` has every option.
+
+- **Mood.** `sunset` or `morning`: in the project's theme (`"extends": "daylight", "sky": { "mood": "morning" }`), or for one film `daylight(W, { mood: 'morning' })`. Any value of a mood can be given instead (the sun's direction, strength and colour, the horizon, the zenith, the air).
+- **Rooms and open air in one film.** `daylight(W, { always: false })`, then `W.show('sky')` in the shots outdoors. Shots without the sky are lit by the set's own lights, as always.
+- **What moves which frame.** The mood and the outdoor materials are in the hash of the frames that show them and in no other. The theme's page tier (tone, colour, accent) moves none.
+- **Colour.** A film whose theme has a `sky` is encoded in colour unless its `plan.json` says `"colour": false`. Every other film still needs `"colour": true`.
+- **Optional theme keys**, which the default does not hold: `grade.tone` (`aces`, the default, or `agx`, which keeps a bright sky from burning out), `sky.mood`, `furniture.plate.scrim` (how strong the shade behind a title is), and tints for the new materials. With `agx`, `grade.saturation` may go up to 1.5.
+- **Limits.** The sky is a clean gradient: no clouds. Nothing grows: no trees or grass. Colours cannot be changed later without a new trace (`--passes` is refused with a sky). The page's preview shows light, colour and framing, but the surfaces of stone, metal and water are only right in a traced frame. Water moves in every frame, so a still shot over water is traced whole, except in a hold.
+- **Measured once.** The template's film, 291 frames at 64 samples on an RTX 2080 Ti: 4 to 13 seconds a frame. The trace stopped twice with Blender's illegal address fault (see `CLAUDE.md`, "If something breaks"); restarted, it kept what it had, and all 291 frames were then checked and good. The cause is not known. Never traced on a rented GPU.
+
 ## The farm
 
 When the driver stops with `needs: farm` it has written `<work>/<ep>/<lang>/trace.request.json`. The same ask keeps its `request` id from call to call; once every plate has come the file is marked `answered_at`, and asking again (plates lost or taken away, the stage reset) writes a NEW id with `replaces: <the old id>`, since the farm has already served the old one:
@@ -172,6 +194,7 @@ Each part is proved before it counts. All of them read the course series where i
 | Proof | What it shows | Result |
 | --- | --- | --- |
 | `node proof/sample.cjs` | A NEW project from the template (theme taller) through the driver alone: script to delivered film, every frame path traced on this GPU, review brief, standard frozen, second run builds nothing; then the same film's trace through the fake farm, stamped, and two tiers refused | Pass, 38 cases, about 10 minutes, run on 27 Dec in a fresh copy of this repository. Film of 9.7 s, 291 frames, all over path-traced plates (tier A, 16 samples: see "Not proved"); the walk printed 5,944 characters in 22 calls; no model call |
+| `node proof/daylight.cjs` | The daylight look, from this repository alone: its theme keys are checked, another mood moves every frame outdoors and none indoors, a hold stills the water, the day lights only the shots that show the sky, `--passes` is refused | Pass, 20 checks, 27 December, about a minute |
 | `node proof/plates.cjs --reuse --skip-series` | The export gives every frame hash of two course episodes as the series has them; `render.py` is the series' text above the hashed line; manifest and rehome agree with the series' tools; since 26 Dec also the film's clock (`cycles/clock.py`), `manifest.py --window` and `audit.py`'s reading of stamps | Pass (84 checks on 27 Dec): 10,158 and 16,008 frame hashes equal the series'. Its GPU step (three frames traced against the series' plates) was not run: `--gpu` |
 | `node proof/finish.cjs --skip-capture` | Sound, mix, encode, subtitles and check reproduce the series' finished files | Pass, 32 of 33 steps on 27 Dec (the other is a note): `sfx.json` and `sfx.wav` byte for byte, the mix, the subtitles; the engine's encode VMAF 96.2 against the captured frames |
 | `node proof/voice.cjs --no-spend` | The voice tool's cache keys and trimming equal the series' takes; nothing is recorded | Pass: 275 cache keys equal the series'; 92 of 92 files trimmed from the untrimmed takes equal its takes; the one real take was skipped |

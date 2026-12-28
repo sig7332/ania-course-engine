@@ -339,7 +339,7 @@ async function case2() {
     ['a colour that is not #rrggbb', tryTheme(bad('colour', { palette: { accent: 'teal' } })), 'error', /must be a colour written #rrggbb/],
     ['a number given as text', tryTheme(bad('number', { grade: { saturation: '0.6' } })), 'error', /grade\.saturation must be a number/],
     ['a split tint without its strength', tryTheme(bad('split', { grade: { split: { shadows: '#5a7896', highlights: '#ffffff' } } })), 'error', /grade\.split is null or/],
-    ['a material the library does not have', tryTheme(bad('material', { materials: { gold: { tint: [1, 1, 1] } } })), 'error', /no library material gold/],
+    ['a material the library does not have', tryTheme(bad('material', { materials: { marble: { tint: [1, 1, 1] } } })), 'error', /no library material marble/],
     ['a light colour with two numbers', tryTheme(bad('light', { lights: { lamp: { rgb: [1, .8] } } })), 'error', /lights\.lamp is/],
     ['a font file outside the assets', tryTheme(bad('font', { type: { fonts: [{ family: 'X', weight: 400, file: '../x.woff2' }] } })), 'error', /type\.fonts is a list/],
     ['a theme that extends itself', tryTheme(bad('loop_b', { extends: 'loop_a.json' })), 'error', /extends itself/],

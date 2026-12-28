@@ -32,7 +32,7 @@ html,body{margin:0;background:var(--c-stage);overflow:hidden}
 .box.guideplate{--k:0;background:radial-gradient(closest-side,rgba(var(--c-plate-rgb),calc(var(--k)*.9)) 0%,rgba(var(--c-plate-rgb),calc(var(--k)*.8)) 50%,rgba(var(--c-plate-rgb),0) 100%)}
 .box.track{background:rgba(var(--c-ink-rgb),var(--c-track))}
 .box.tick{background:rgba(var(--c-ink-rgb),var(--c-tick))}
-.box.scrim{background:linear-gradient(90deg,rgba(var(--c-plate-rgb),.82) 0%,rgba(var(--c-plate-rgb),.6) 55%,rgba(var(--c-plate-rgb),.15) 100%)}
+.box.scrim{background:linear-gradient(90deg,rgba(var(--c-plate-rgb),calc(.82*var(--scrim,1))) 0%,rgba(var(--c-plate-rgb),calc(.6*var(--scrim,1))) 55%,rgba(var(--c-plate-rgb),calc(.15*var(--scrim,1))) 100%)}
 .box.mark{font-family:var(--font-mono);font-weight:var(--fw-label);font-size:var(--fs-mark);letter-spacing:var(--ls-mark);text-transform:var(--tt,uppercase);color:var(--c-mark);white-space:nowrap;text-shadow:0 1px 12px rgba(var(--c-plate-rgb),.9)}
 .box.mark i{display:inline-block;width:9px;height:9px;background:var(--c-mark);margin-right:16px;vertical-align:2px}
 .pin{font-family:var(--font-mono);font-weight:var(--fw-label);font-size:var(--fs-pin);letter-spacing:var(--ls-pin);text-transform:var(--tt,uppercase);color:var(--c-ink);white-space:nowrap;text-shadow:0 1px 12px rgba(var(--c-plate-rgb),.95),0 0 3px rgba(var(--c-plate-rgb),.8);line-height:var(--lh-pin)}

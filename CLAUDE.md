@@ -10,6 +10,7 @@ Read this file whole. Read the others when the work reaches them:
 | Using a command, `project.json`, a theme | `README.md` |
 | Writing the script, the shots or the page's text | `templates/project/README.md`, then the heads of `page/plan.js` and `page/devices.js` |
 | Starting an agent, a review or a long job | `RULES.md` |
+| A film set outdoors, or in full colour | "Daylight" in `README.md`, then the head of `world/outdoor.js` |
 | Before anything that touches rented GPUs | `farm/README.md` |
 
 ## The one that matters most: nail the script first

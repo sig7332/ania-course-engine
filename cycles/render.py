@@ -240,6 +240,109 @@ def material(cy, fading):
 for _ob, _cy, _ in OBJ:
     if _cy.get('m') == 'haze': _ob.visible_shadow = False
     if _cy.get('gloss') is False: _ob.visible_glossy = False          # cy key gloss: false, a light source no mirror or polish shows (many small glows over a glossy floor are noise, not picture)
+# ---- outdoors (27 Dec 2026): open daylight. Everything from this line to «end of outdoors» is one section: cycles/export.cjs
+# puts its hash into every slot that carries one of its materials (names in SKYMATS and OUTDOOR), so a change here traces the
+# outdoor frames again and no other. Made on the page by world/outdoor.js; only a film whose set has a sky meets any of it.
+#   { m: 'sky', horizon, zenith, curve, glow, shade, air, sun: { dir, rgb, power, angle } }   colours linear; dir in three's axes
+#       a mesh nobody sees: while its slot is in view its sky lights the scene, its sun is on and the distance fades into its
+#       air; the slot's emit is the strength of the day (1 as written). Two skies in one set: the first one in view counts.
+#   { m: 'water' }  clear water with ripples; the slot's last number is its clock, in seconds
+#   stone, rock, gold, copper, bronze, verdigris: library materials like the others (a theme may tint them); surfaces in metres
+def _var(nt, scale=1.0):                                   # the object's own place in the pattern, so equal blocks do not look equal
+    tc = N(nt, 'ShaderNodeTexCoord'); r = N(nt, 'ShaderNodeObjectInfo').outputs['Random']; c = N(nt, 'ShaderNodeCombineXYZ'); S(c.inputs[0], Mth(nt, 'MULTIPLY', r, 37.0), nt); S(c.inputs[1], Mth(nt, 'MULTIPLY', r, 11.0), nt)
+    a = N(nt, 'ShaderNodeVectorMath'); nt.links.new(tc.outputs['Object'], a.inputs[0]); nt.links.new(c.outputs[0], a.inputs[1]); m = N(nt, 'ShaderNodeVectorMath', operation='SCALE'); nt.links.new(a.outputs[0], m.inputs[0]); m.inputs['Scale'].default_value = scale; return m.outputs[0]
+def _rng(nt, x, a, b, c, d):
+    n = N(nt, 'ShaderNodeMapRange'); S(n.inputs[0], x, nt)
+    for i, v in enumerate((a, b, c, d)): n.inputs[i + 1].default_value = v
+    return n.outputs[0]
+def _grey(nt, k):
+    c = N(nt, 'ShaderNodeCombineColor')
+    for i in range(3): nt.links.new(k, c.inputs[i])
+    return c.outputs[0]
+    b = N(nt, 'ShaderNodeBump'); b.inputs['Strength'].default_value = strength; b.inputs['Distance'].default_value = dist; nt.links.new(height, b.inputs['Height']); bv = N(nt, 'ShaderNodeBevel'); bv.samples = 4; bv.inputs['Radius'].default_value = radius; nt.links.new(bv.outputs[0], b.inputs['Normal']); return b.outputs[0]
+def m_stone(nt, cy, mark):                                 # warm limestone: the scanned wall, tinted, uneven and stained
+    v = _var(nt, .42); d = boxtex(nt, 'concrete_wall_003_diff.jpg', v); h = boxtex(nt, 'concrete_wall_003_disp.jpg', v, 'Non-Color'); w = _var(nt); bw = N(nt, 'ShaderNodeRGBToBW'); nt.links.new(d, bw.inputs[0])
+    k = Mth(nt, 'MULTIPLY', _rng(nt, bw.outputs[0], .12, .62, .62, 1.18), _rng(nt, noise(nt, w, .9, 5, .55), .3, .7, .80, 1.10)); col = mixc(nt, 1.0, (.62, .52, .38, 1), _grey(nt, k), 'MULTIPLY')
+    col = mixc(nt, Mth(nt, 'MULTIPLY', ramp(nt, noise(nt, w, 2.6, 6, .7), .58, .74), .35), col, (.16, .11, .072, 1)); hh = Mth(nt, 'ADD', h, Mth(nt, 'MULTIPLY', noise(nt, w, 38, 4, .7), .35))
+    if mark is not None: col = mixc(nt, Mth(nt, 'SUBTRACT', 1.0, mark), col, (.05, .038, .026, 1)); hh = Mth(nt, 'ADD', hh, Mth(nt, 'MULTIPLY', mark, .6))
+    return principled(nt, col, .86, normal=bump(nt, hh, .6, .02))      # no Bevel node here: a box's own rounded edge does its work, and the traced picture differs by 0.3 % on average
+def m_rock(nt, cy, mark):                                  # a hillside or a mountain, seen from afar
+    n = noise(nt, _var(nt), float(cy.get('grain', .05)), 9, .62); return principled(nt, mixc(nt, ramp(nt, n, .3, .7), (.050, .066, .036, 1), (.21, .185, .135, 1)), .95, normal=bump(nt, n, 1.0, float(cy.get('relief', 6.0))))
+def _metal(base, low, dark):
+    def f(nt, cy, mark):
+        n = noise(nt, _var(nt), 6, 6, .62); col = mixc(nt, Mth(nt, 'MULTIPLY', ramp(nt, n, .50, .74), dark), base + (1,), tuple(x * .42 for x in base) + (1,)); r = Mth(nt, 'ADD', low, Mth(nt, 'MULTIPLY', n, .22))
+        if mark is not None: cut = Mth(nt, 'SUBTRACT', 1.0, mark); col = mixc(nt, cut, col, tuple(x * .08 for x in base) + (1,)); r = Mth(nt, 'ADD', r, Mth(nt, 'MULTIPLY', cut, .3))
+        return principled(nt, col, r, 1.0, normal=bump(nt, mark, .7, .002) if mark is not None else None)
+    return f
+m_gold = _metal((.98, .68, .26), .16, .35); m_copper = _metal((.93, .40, .22), .13, .20); m_bronze = _metal((.30, .165, .095), .28, .40)
+def m_verdigris(nt, cy, mark):                             # old copper: green over dark metal
+    w = _var(nt); n = noise(nt, w, 6, 6, .62); f = noise(nt, w, 45, 3, .55); g = ramp(nt, n, .36, .56); return principled(nt, mixc(nt, g, (.20, .105, .055, 1), mixc(nt, f, (.045, .23, .205, 1), (.10, .34, .29, 1))), _rng(nt, g, 0, 1, .32, .62), Mth(nt, 'SUBTRACT', 1.0, Mth(nt, 'MULTIPLY', g, .85)), normal=bump(nt, f, .25, .006))
+def m_water(nt, cy, mark):
+    P = N(nt, 'ShaderNodeNewGeometry').outputs['Position']; t = attr(nt, 'flow'); hs = []
+    for sx, sy, sp, a in ((.12, .45, .35, 2.6), (.5, 1.9, .55, 1.0), (1.6, 5.0, -.8, .34), (5.0, 11.0, 1.3, .09)):
+        c = N(nt, 'ShaderNodeCombineXYZ'); S(c.inputs[1], Mth(nt, 'MULTIPLY', t, sp), nt); S(c.inputs[2], Mth(nt, 'MULTIPLY', t, .35), nt); mp = N(nt, 'ShaderNodeMapping'); mp.inputs['Scale'].default_value = (sx, sy, 1); nt.links.new(P, mp.inputs[0]); nt.links.new(c.outputs[0], mp.inputs['Location'])
+        hs.append(Mth(nt, 'MULTIPLY', noise(nt, mp.outputs[0], 1.0, 2, .55), a))
+    return principled(nt, (.006, .030, .034, 1), .035, normal=bump(nt, Mth(nt, 'ADD', Mth(nt, 'ADD', hs[0], hs[1]), Mth(nt, 'ADD', hs[2], hs[3])), min(1.0, 2 * float(cy.get('ripple', .5))), .16), IOR=1.333)
+OUTDOOR = dict(stone=m_stone, rock=m_rock, gold=m_gold, copper=m_copper, bronze=m_bronze, verdigris=m_verdigris, water=m_water)
+SKYMATS = ('sky',)
+MATS.update(OUTDOOR)
+SKIES = [(1 + len(LIGHTS) + i, ob, cy) for i, (ob, cy, _) in enumerate(OBJ) if cy.get('m') == 'sky']
+if SKIES:
+    if opt.get('passes'): raise SystemExit('REFUSED: --passes with a sky in the set: the light of a sky and its sun has no pass of its own, so a variant could not be made from it. Trace the other look instead')
+    from mathutils import Vector
+    camd.clip_end = 20000
+    def _day(nt, vec, cy, flat=False):                     # the colour of the sky in a direction (Blender's axes, vec from the eye outward); flat: at the horizon, for the air
+        z = N(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(vec, z.inputs[0]); dt = N(nt, 'ShaderNodeVectorMath', operation='DOT_PRODUCT'); nt.links.new(vec, dt.inputs[0]); x, y, u = cy['sun']['dir']; dt.inputs[1].default_value = Vector((x, -u, y)).normalized(); d = Mth(nt, 'MAXIMUM', dt.outputs['Value'], 0.0)
+        hor, zen, glow = (tuple(float(q) for q in cy[k]) for k in ('horizon', 'zenith', 'glow')); col = hor + (1,) if flat else mixc(nt, Mth(nt, 'POWER', Mth(nt, 'MAXIMUM', z.outputs[2], 0.0), float(cy.get('curve', .4))), hor + (1,), zen + (1,))
+        g = Mth(nt, 'MULTIPLY', Mth(nt, 'POWER', d, 8.0), .16)
+        if not flat: g = Mth(nt, 'ADD', g, Mth(nt, 'MULTIPLY', Mth(nt, 'POWER', d, 160.0), 1.2))
+        return mixc(nt, 1.0, col, mixc(nt, g, (0, 0, 0, 1), glow + (1,)), 'ADD'), d
+    WORLDS = {}; SUNS = {}; NIGHT = sc.world
+    for _i, _ob, _cy in SKIES:
+        w = bpy.data.worlds.new('sky%d' % _i); w.use_nodes = True; nt = w.node_tree; nt.nodes.clear(); vec = N(nt, 'ShaderNodeTexCoord').outputs['Generated']; col, d = _day(nt, vec, _cy); lp = N(nt, 'ShaderNodeLightPath'); s = _cy['sun']
+        col = mixc(nt, lp.outputs['Is Diffuse Ray'], col, mixc(nt, 1.0, col, tuple(float(q) for q in _cy.get('shade', (1, 1, 1))) + (1,), 'MULTIPLY'))      # shadows a little cooler than the sky one sees
+        disc = Mth(nt, 'MULTIPLY', ramp(nt, d, math.cos(math.radians(float(s['angle']) * .62)), math.cos(math.radians(float(s['angle']) * .5))), Mth(nt, 'MULTIPLY', lp.outputs['Is Camera Ray'], 30.0)); col = mixc(nt, 1.0, col, mixc(nt, 1.0, tuple(float(q) for q in s['rgb']) + (1,), _grey(nt, disc), 'MULTIPLY'), 'ADD')
+        bg = N(nt, 'ShaderNodeBackground'); nt.links.new(col, bg.inputs[0]); nt.links.new(bg.outputs[0], N(nt, 'ShaderNodeOutputWorld').inputs[0]); WORLDS[_i] = (w, bg)
+        ld = bpy.data.lights.new('sun%d' % _i, 'SUN'); ld.color = tuple(float(q) for q in s['rgb']); ld.angle = math.radians(float(s['angle'])); lo = bpy.data.objects.new('sun%d' % _i, ld); x, y, u = s['dir']; lo.rotation_euler = Vector((x, -u, y)).normalized().to_track_quat('Z', 'Y').to_euler(); lo.hide_render = True; sc.collection.objects.link(lo); SUNS[_i] = (lo, ld, float(s['power']))
+    # the air: one group in every surface, whose colour is the first sky's horizon and whose density follows the sky in view
+    AIR = bpy.data.node_groups.new('air', 'ShaderNodeTree'); AIR.interface.new_socket('Surface', in_out='INPUT', socket_type='NodeSocketShader'); AIR.interface.new_socket('Surface', in_out='OUTPUT', socket_type='NodeSocketShader')
+    _gi = N(AIR, 'NodeGroupInput'); _go = N(AIR, 'NodeGroupOutput'); _inc = N(AIR, 'ShaderNodeVectorMath', operation='SCALE'); AIR.links.new(N(AIR, 'ShaderNodeNewGeometry').outputs['Incoming'], _inc.inputs[0]); _inc.inputs['Scale'].default_value = -1; _picks = {}; _sum = None
+    for _i, _ob, _cy in SKIES:
+        k = N(AIR, 'ShaderNodeValue'); k.outputs[0].default_value = 0; _picks[_i] = k; c = mixc(AIR, 1.0, _day(AIR, _inc.outputs[0], _cy, True)[0], _grey(AIR, k.outputs[0]), 'MULTIPLY'); _sum = c if _sum is None else mixc(AIR, 1.0, _sum, c, 'ADD')
+    _dens = N(AIR, 'ShaderNodeValue'); _dens.outputs[0].default_value = 0; _e = N(AIR, 'ShaderNodeEmission'); AIR.links.new(_sum, _e.inputs[0]); _mx = N(AIR, 'ShaderNodeMixShader')
+    _q = Mth(AIR, 'SUBTRACT', 1.0, Mth(AIR, 'EXPONENT', Mth(AIR, 'MULTIPLY', N(AIR, 'ShaderNodeCameraData').outputs['View Distance'], Mth(AIR, 'MULTIPLY', _dens.outputs[0], -1.0)))); S(_mx.inputs[0], Mth(AIR, 'MULTIPLY', _q, N(AIR, 'ShaderNodeLightPath').outputs['Is Camera Ray']), AIR)
+    AIR.links.new(_gi.outputs[0], _mx.inputs[1]); AIR.links.new(_e.outputs[0], _mx.inputs[2]); AIR.links.new(_mx.outputs[0], _go.inputs[0])
+    _material_dry = material
+    def material(cy, fading):
+        if cy.get('m') == 'sky': cy = {'m': 'inkblack'}     # never in the picture; any material does
+        m = _material_dry(cy, fading)
+        if m.get('air') or cy.get('m') == 'haze': return m
+        m['air'] = 1; nt = m.node_tree; end = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL').inputs[0]
+        if fading: end = end.links[0].from_node.inputs[2]                                    # what is arriving is mixed with nothing after its own air
+        src = end.links[0].from_socket; g = N(nt, 'ShaderNodeGroup'); g.node_tree = AIR; nt.links.new(src, g.inputs[0]); nt.links.new(g.outputs[0], end); return m
+    WATER = [(1 + len(LIGHTS) + i, ob) for i, (ob, cy, _) in enumerate(OBJ) if cy.get('m') == 'water']
+    for _k, _ob in WATER: _ob['flow'] = 0.0
+    _apply_indoors = apply
+    def _put(sock, v):
+        if abs(sock.default_value - v) > 1e-7: sock.default_value = v
+    def apply(fr):
+        _apply_indoors(fr); on = None
+        for i, ob, cy in SKIES:
+            if on is None and fr[i][16] > .5: on = i
+            ob.hide_render = True
+        for i, ob, cy in SKIES:
+            lo, ld, power = SUNS[i]; k = float(fr[i][17]) if i == on else 0.0; hide = i != on or power * k <= 0
+            if lo.hide_render != hide: lo.hide_render = hide
+            if abs(ld.energy - power * k) > 1e-6: ld.energy = power * k
+            _put(_picks[i].outputs[0], .92 * k)
+            if i == on: _put(WORLDS[i][1].inputs[1], k); _put(_dens.outputs[0], float(cy.get('air', 0)))
+        if on is None: _put(_dens.outputs[0], 0.0)
+        want = WORLDS[on][0] if on is not None else NIGHT
+        if sc.world != want: sc.world = want
+        for i, ob in WATER:
+            f = float(fr[i][19])
+            if fr[i][16] > .002 and abs(ob['flow'] - f) > 1e-6: ob['flow'] = f; ob.update_tag()
+# ---- end of outdoors
 # The theme (themes/, tier 2). Two NEW keys, sent only by a film whose theme sets them (world/world.js), so every other frame of
 # every film keeps its hash and its picture:
 #   cy key tint: [r, g, b], linear     the base colour of a library material is multiplied by it before the shader (a metal's

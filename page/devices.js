@@ -129,7 +129,11 @@ export function shot(id, when, build, o = {}) {
     const inner = b.update;
     b.update = (t, u, dur) => {
       STATE.shot = rec;
-      const done = inner(t, u, dur, still(u, holds));
+      const v = still(u, holds);
+      if (ctx.W) {
+        ctx.W.flowTime = t - u + v;      // what moves by itself (water, world/outdoor.js) stands still in a hold too
+      }
+      const done = inner(t, u, dur, v);
       for (const l of LAMPS) {
         l.light(t);
       }

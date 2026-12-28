@@ -10,7 +10,7 @@
   <work>/<ep>/<lang>/mix.wav  the film's final sound (24-bit), kept: check.py compares the encoded file with it
   <work>/<ep>/<lang>/master.mp4   only with --master: constant quality 17 (about 100 MB a minute), to cut from
 <deliver> is --out, else the project's finish.deliver, else <work>/deliver/<lang>. <name> is --name, else the film's number and id
-("07_intro" for an episode called e07_intro). The frames go through grey unless plan.json says "colour": true, then to limited-range BT.709 H.264.
+("07_intro" for an episode called e07_intro). The frames go through grey unless plan.json says "colour": true (or says nothing and the theme has a sky), then to limited-range BT.709 H.264.
 Reads <work>/<ep>/<lang>/voz.wav (tools/tiempo.py), sfx.wav (tools/sonido.cjs) and frames/ (tools/captura.cjs); the episode's
 time.json and plan.json from the project. Prints one line of JSON on stdout (files, cues, the mix's loudness); the rest on stderr.
 
@@ -116,9 +116,10 @@ try:
     if WIN: stext, _ = subs.cut_srt(body, w0, w0 + wl); srt_in = os.path.join(scratch.name, 'stretch.srt'); open(srt_in, 'w', encoding='utf-8', newline='\n').write(stext)
     else: srt_in = srt
     # plan.json "colour": true keeps the picture's colour; otherwise it goes through grey and is exactly neutral
-    COLOUR = bool(PLAN.get('colour'))
+    # a look with a sky (themes/daylight.json) is a look in colour: such a film keeps it unless its plan says "colour": false
+    COLOUR = bool(PLAN.get('colour', bool(P.theme(ep).get('sky'))))
     # the frames have colour and the plan does not ask to keep it: say so, or a colour film leaves here in black and white unnoticed
-    if 'colour' not in PLAN:
+    if 'colour' not in PLAN and not COLOUR:
         some = range(f0, f0 + nfr)
         some = some[len(some) // 10::max(1, len(some) // 6)][:6]; sat = 0
         for number in some:

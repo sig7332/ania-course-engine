@@ -53,7 +53,7 @@ const MARK = '# ----------------------------------------------------------------
 function scansOf(libText) {
   const body = {}, out = {};
   for (const m of libText.matchAll(/^def (m_\w+)\([^)]*\):[^\n]*\n((?:[ \t]+[^\n]*\n?)*)/gm)) body[m[1]] = [...new Set([...(m[0]).matchAll(/boxtex\(nt, '([^']+)'/g)].map(x => x[1]))];
-  const mats = (libText.match(/^MATS = dict\(([\s\S]*?)\)\s*$/m) || [])[1] || '';
+  const mats = [...libText.matchAll(/^(?:MATS|OUTDOOR) = dict\(([\s\S]*?)\)\s*$/gm)].map(m => m[1]).join(',');
   for (const m of mats.matchAll(/(\w+)=(m_\w+)\b/g)) if ((body[m[2]] || []).length) out[m[1]] = body[m[2]];
   return out;
 }
@@ -93,10 +93,12 @@ let srv = null, br = null;
     assets[name] = hash;
     if (!fs.existsSync(dst) || !bytes.equals(fs.readFileSync(dst))) changes.set(dst, bytes);
   }
-  const LIBTEXT = fs.readFileSync(path.join(ENGINE, 'cycles', 'render.py')).toString().split('\r\n').join('\n').split(MARK)[0];
+  const RENDERER = fs.readFileSync(path.join(ENGINE, 'cycles', 'render.py')).toString().split('\r\n').join('\n'), LIBTEXT = RENDERER.split(MARK)[0];
+  // the outdoor section of render.py is below the hashed line: its own hash goes into the slots that carry one of its materials, and into no other
+  const OUTTEXT = (RENDERER.match(/^# ---- outdoors[\s\S]*?^# ---- end of outdoors$/m) || [''])[0], OUTLIB = sha(OUTTEXT), OUTMATS = new Set(['sky', ...[...((OUTTEXT.match(/^OUTDOOR = dict\(([^)]*)\)/m) || [])[1] || '').matchAll(/(\w+)=/g)].map(m => m[1])]);
   const MATLIB = sha(LIBTEXT);      // a change of the material library or of the render settings traces everything again
   // the scans each mesh slot needs and does not have: [[material, file], ...] per slot (empty for almost every slot)
-  const SCANS = scansOf(LIBTEXT), lacks = d => (SCANS[d.mat.m] || []).filter(f => !fs.existsSync(path.join(P.assets, 'tex', f))).map(f => [d.mat.m, f]), slotLacks = [];
+  const SCANS = scansOf(LIBTEXT + '\n' + OUTTEXT), lacks = d => (SCANS[d.mat.m] || []).filter(f => !fs.existsSync(path.join(P.assets, 'tex', f))).map(f => [d.mat.m, f]), slotLacks = [];
   for (const d of S.defs) { const l = lacks(d); for (let i = 0; i < Math.max(1, d.n); i++) slotLacks.push(l); }
   const set = path.join(CY, 'set.json'), description = JSON.stringify({ defs: S.defs, lights: S.lights, geoms: S.geoms, tex: Object.keys(S.tex) });
   if (!fs.existsSync(set) || fs.readFileSync(set, 'utf8') !== description) changes.set(set, description);
@@ -111,7 +113,7 @@ let srv = null, br = null;
   // a scan no mesh of this set uses changes no frame: it is copied, and the shots already exported stay
   const used = new Set(S.defs.flatMap(d => [...(SCANS[d.mat.m] || []), ...(d.mat.img ? [path.basename(d.mat.img)] : [])]));
   const shared = [...changes.keys()].filter(f => path.dirname(f) !== path.join(CY, 'assets') || used.has(path.basename(f)));
-  const dh = []; for (const d of S.defs) { const h = sha(JSON.stringify(d.mat), gh[d.g], d.mat.tex ? th[d.mat.tex] : ''); for (let i = 0; i < Math.max(1, d.n); i++) dh.push(h); }
+  const dh = []; for (const d of S.defs) { const h = sha(JSON.stringify(d.mat), gh[d.g], d.mat.tex ? th[d.mat.tex] : '', OUTMATS.has(d.mat.m) ? OUTLIB : ''); for (let i = 0; i < Math.max(1, d.n); i++) dh.push(h); }
   // lights that carry a colour: [slot index, description]. Only these enter the hash, and only in frames where the light is on.
   const coloured = S.lights.map((l, k) => [k, l]).filter(([, l]) => l.rgb).map(([k, l]) => [k, 'light ' + JSON.stringify(l)]);
   // a light the theme colours that this film's set does not have: said, not an error (another film of the project may have it)
